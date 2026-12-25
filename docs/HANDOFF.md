@@ -1,41 +1,66 @@
 # hot-word 接手紀錄
 
+## 目標與使用情境
+
+- 產品：《傳話炸彈 Hot Word》(`v001 · Beta`)，面對面聚會「傳手機接力」零設定派對炸彈遊戲。
+- 主要裝置：行動裝置直握單手優先（iPhone / Android），並完整支援 iPad 與桌機滑鼠／鍵盤操作（`Space`/`Enter` 開始與傳遞、`M` 靜音、`P` 暫停、`?` 說明、`Ctrl/⌘+S` 下載離線檔）。
+- 核心張力：隨機隱藏倒數（快 `10–22s`、中 `18–45s`、慢 `30–60s`），不顯示剩餘秒數與進度條；WebAudio 低音心跳「咚—咚—」隨剩餘比例非線性加速並加入 ±6% 微抖動，搭配螢幕脈衝紅光。
+- 題庫：內建 120 題中英雙語精選題庫（日常破冰、吃貨夜市、職場辛辣、動漫流行各 30 題），採不重複洗牌袋（shuffle bag），支援於「？」貼入自訂題目（僅存本機）。
+- 結算與分享：爆炸全螢幕震動（支援 `prefers-reduced-motion`）＋揭示實際秒數與傳遞次數＋10 格互動懲罰轉盤＋戰報分享（含 360ms 防誤觸保護）＋ 0.3 秒內無縫下一輪。
+
 ## 施工前查核與適用條件
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+- 查核日期：2026-12-25。
+- 規範依據：`webapp-kit` 最新 `AGENTS.md`、`design.md`、`languages.md`、`legal.md`、`publishing.md`、`docs/TASTE.md`。
+- 公開標記：`v001 · Beta`（`version.js` 保持 `const RELEASE = 'v001';`，頁首顯示 `v001 · Beta` 與純文字不可點擊 `by TaiOne`）。
+- R020 無聲音訊防休眠：嚴格遵守；WebAudio 僅在首次使用者互動後建立，僅於遊戲進行中播放離散心跳音，無任何持續無聲訊號。
+- R053 分享按鈕歸類：互動／成果型聚會遊戲 → 結算畫面提供「分享戰報」，並於「？」頂端提供「分享遊戲連結」。
+- R042 作者署名與清單連結：頂部同列純文字 `by TaiOne`；「？」頁尾附 `https://peterkuo.github.io/webApps/` 原生連結（`offline.html` 轉為純文字網址以維持單檔無 `href=` 契約）。
+- 語系例外說明：殼層與說明維持完整 18 語系與 `tools/directory-names.json`；內建題庫與懲罰項目於 `Beta` 版原生支援 `zh-TW` 與 `en`（其他語系顯示英文題文）。
+- `touch-action: none`：套用於 `#startBtn`、`#passBtn`、`#nextRoundBtn`、`.wheel-stage` 與 `.wheel-hub`，防止高速連點誤觸縮放或捲動，同時保留題目文字與說明區之自由選字與捲動。
 
-## 預覽編號
+## 檔案分工、資料保存與離線機制
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
-
-## 歷史版本
-
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
+- `index.html`：語意化三視圖（準備／進行與暫停／爆炸結算）、`?` 說明與自訂題庫彈窗、Toast 與全域錯誤提示。
+- `style.css`：Warm stone + vermilion 極簡實體工具風格、無 `url()` / `@import`、桌面 `1280×800` 與手機 `390×844` 零水平溢位、頂端安全區留白（`env(safe-area-inset-top) + var(--top-gap)`）、`prefers-reduced-motion`。
+- `prompts.js`：5 類入口與 120 題中英雙語題庫（`BUILTIN_PROMPTS`）。
+- `engine.js`：純邏輯模組（瀏覽器全域與 Node CommonJS 雙用）— 節奏區間、洗牌袋、加速心跳曲線、微抖動、自訂題庫解析去重、轉盤角度數學、戰報格式化、含 `schemaVersion: 1` 的容錯 `localStorage` 讀寫。
+- `app.js`：WebAudio 合成器、震動回饋、rAF 心跳與脈衝迴圈、`visibilitychange` 自動暫停、轉盤動畫、分享與鍵盤快捷鍵。
+- `locales.js`：完整 18 語系介面與說明字典。
+- `site.js`：保留 GoatCounter 固定路徑 `/hot-word/`（僅正式站線上頂層可見時送出一次）；`canApplyUpdate()` 已改為保護進行中與暫停中之回合，同時兼容 `verify.mjs` 獨立測試環境。
+- `sw.js`：已納入 `./prompts.js` 與 `./engine.js`，隔離 `browser` / `manual` 快取。
+- `tools/icons.mjs`：純 Node.js 4× 超採樣產生原創炸彈心跳 PNG 圖示（180/192/512）。
+- `tools/offline.mjs`：打包單檔 `offline.html`，將頁尾 `moreApps` 外部連結轉為純文字網址以維持零 `href=` 驗證。
+- `tools/directory-names.json`：已填妥 18 語系公開顯示名稱。
+- 移除 `.github/workflows/verify.yml`：本機 `gh` 權杖無 `workflow` scope，依指示移除以免阻擋推送。
 
 ## 正式站瀏覽統計
 
-- 使用 taione 的 GoatCounter，限定正式站 /hot-word/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
+- GoatCounter 固定路徑 `/hot-word/`，固定標題 `hot-word`，排除網址參數、片段、自訂題目與遊戲操作；本機預覽、離線與下載檔不計數。
 
-## 共用測試清單
+## 公開目錄與共用清單狀態
 
-依 webapp-kit 的 publishing.md 把 hot-word 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
+- 本機清單：已執行 `node tools/catalog.mjs --add hot-word "Hot Word"`（發布後交由主排程處理）。
+- `webApps` 公開目錄：本次依指示**未修改**，交由主排程對話統一處理。
 
-## GitHub 公開目錄與頂端驗收
+## 開發、測試與預覽指令
 
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
+```sh
+node tools/icons.mjs
+node tools/prepare-preview.mjs
+node --test tools/verify.mjs
+node tools/preview.mjs
+```
 
-## 專案狀態
+## GitHub 儲存庫與發布狀態
 
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
+- 目標儲存庫：`https://github.com/peterkuo/hot-word`（`main` 分支根目錄發布）。
+- 正式網址：`https://peterkuo.github.io/hot-word/`。
+- 實際提交與 Pages 狀態見最終回報與 `git log`。
 
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
+## 已知限制與實機待測項目
 
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+- iOS Safari 不支援 `navigator.vibrate`，需依賴聲音與紅光脈衝提示。
+- iOS 實體靜音鍵會將 WebAudio 靜音；「？」內已明列提醒與「試聽心跳」按鈕。
+- 實機待測：iPhone Safari／主畫面頂端安全區清晰度、單手連拍傳遞手感、螢幕鍵盤開啟時「？」自訂題庫輸入框捲動、Android Chrome 震動體感。
+- `Beta` 轉正前可評估：補齊其餘 16 語系題庫或擴充懲罰自訂功能。

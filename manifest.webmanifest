@@ -1,12 +1,12 @@
 {
-  "name": "hot-word",
-  "short_name": "hot-word",
+  "name": "Hot Word",
+  "short_name": "Hot Word",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ec",
-  "theme_color": "#f5f3ec",
+  "background_color": "#f4f1ea",
+  "theme_color": "#f4f1ea",
   "icons": [
     {
       "src": "./icons/app-192.png",

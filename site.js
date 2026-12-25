@@ -1,8 +1,8 @@
 'use strict';
 
-// Adapt this guard when replacing the counter. Preserve any work in progress.
+// Preserve any active or paused round before applying an installed update.
 function canApplyUpdate() {
-  return count === 0;
+  return typeof isRoundActive === 'function' ? !isRoundActive() : count === 0;
 }
 
 const installedMode = navigator.standalone === true ||

@@ -4,12 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="hot-word — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#f4f1ea">
+  <meta name="description" content="Hot Word — zero-setup pass-the-phone party bomb game with a hidden accelerating heartbeat timer and 120 bilingual prompts.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="hot-word">
-  <meta property="og:description" content="hot-word — a simple offline counter for phones, tablets and desktops.">
-  <title>hot-word</title>
+  <meta property="og:title" content="Hot Word">
+  <meta property="og:description" content="Zero-setup pass-the-phone party bomb game with a hidden accelerating heartbeat timer and 120 bilingual prompts.">
+  <meta property="og:url" content="https://peterkuo.github.io/hot-word/">
+  <meta property="og:image" content="https://peterkuo.github.io/hot-word/icons/app-512.png">
+  <title>Hot Word</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,32 +19,217 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./prompts.js"></script>
+  <script defer src="./engine.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
   <script defer src="./versions.js"></script>
   <!-- /web:head -->
 </head>
-<body>
-  <main>
-    <header>
-      <strong dir="ltr">hot-word</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+<body data-phase="idle">
+  <div class="pulse-vignette" aria-hidden="true"></div>
+  <main id="appShell">
+    <header class="topbar">
+      <div class="brand">
+        <strong class="brand-name" data-text="appName">Hot Word</strong>
+        <span class="brand-meta" dir="ltr"><small id="version"></small> <small class="byline">by TaiOne</small></span>
+      </div>
+      <div class="header-controls">
+        <button id="muteBtn" class="icon-btn" type="button" aria-label="Mute sound" aria-pressed="false">
+          <svg class="icon-svg icon-sound-on" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+            <path d="M18.8 5.8a9 9 0 0 1 0 12.4"></path>
+          </svg>
+          <svg class="icon-svg icon-sound-off" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+            <line x1="22" y1="9" x2="16" y2="15"></line>
+            <line x1="16" y1="9" x2="22" y2="15"></line>
+          </svg>
+        </button>
+        <select id="language" aria-label="Language"></select>
+        <button id="help" class="icon-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
+
+    <div id="errorBanner" class="error-banner" role="alert" hidden>
+      <p id="errorMessage"></p>
+      <div class="error-actions">
+        <button id="reloadBtn" type="button">Restart</button>
+        <button id="resetDataBtn" type="button">Reset settings</button>
+      </div>
+    </div>
+
+    <!-- Idle / Setup View -->
+    <section id="idleView" class="view view-idle" aria-label="Setup">
+      <div class="hero-card">
+        <div class="emblem-wrap" aria-hidden="true">
+          <svg class="bomb-emblem" viewBox="0 0 140 140">
+            <circle class="emblem-aura" cx="66" cy="79" r="56"></circle>
+            <circle class="emblem-ring" cx="66" cy="79" r="46"></circle>
+            <path class="emblem-fuse" d="M76 42 Q89 22 106 28"></path>
+            <g class="emblem-spark" transform="translate(106 28)">
+              <line x1="-10" y1="0" x2="10" y2="0"></line>
+              <line x1="0" y1="-10" x2="0" y2="10"></line>
+              <line x1="-6" y1="-6" x2="6" y2="6"></line>
+              <line x1="-6" y1="6" x2="6" y2="-6"></line>
+            </g>
+            <rect class="emblem-collar" x="62" y="38" width="19" height="10" rx="3" transform="rotate(24 71 43)"></rect>
+            <circle class="emblem-body" cx="66" cy="79" r="34"></circle>
+            <polyline class="emblem-wave" points="42,80 53,80 58,68 65,93 72,62 77,85 82,80 90,80"></polyline>
+          </svg>
+        </div>
+        <p class="tagline" data-text="tagline">Say an answer aloud, pass the phone fast.</p>
+      </div>
+
+      <div class="setup-panel">
+        <div id="categoryList" class="chip-grid" role="group" aria-label="Categories"></div>
+        <div class="pace-row">
+          <span class="pace-label" data-text="paceLabel">Fuse pace</span>
+          <div id="paceControl" class="segmented" role="group" aria-label="Fuse pace">
+            <button type="button" class="seg-btn" data-pace="fast"><span data-text="paceFast">Fast</span><small dir="ltr">10–22s</small></button>
+            <button type="button" class="seg-btn is-active" data-pace="normal"><span data-text="paceNormal">Normal</span><small dir="ltr">18–45s</small></button>
+            <button type="button" class="seg-btn" data-pace="slow"><span data-text="paceSlow">Slow</span><small dir="ltr">30–60s</small></button>
+          </div>
+        </div>
+      </div>
+
+      <button id="startBtn" class="primary-cta" type="button" data-text="startBtn">Start bomb</button>
     </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <!-- Active / Paused View -->
+    <section id="playView" class="view view-play" aria-label="Active round" hidden>
+      <div class="play-status">
+        <span id="activeCatBadge" class="status-pill">All Mixed</span>
+        <span class="status-counter"><span data-text="passesPrefix">Passes</span> <strong id="passCount" class="tabular">0</strong></span>
+        <button id="pauseBtn" class="ghost-btn" type="button" data-text="pauseLabel">Pause</button>
+      </div>
+
+      <div class="prompt-stage">
+        <svg class="tension-ring" viewBox="0 0 260 260" aria-hidden="true">
+          <circle class="ring-track" cx="130" cy="130" r="118"></circle>
+          <circle class="ring-pulse" cx="130" cy="130" r="106"></circle>
+        </svg>
+        <div class="prompt-card">
+          <p id="promptText" class="prompt-text" dir="auto"></p>
+          <p id="passHint" class="prompt-cue" data-text="passHint">Say one matching answer, then tap to pass.</p>
+        </div>
+
+        <div id="pausedOverlay" class="paused-overlay" hidden>
+          <h2 data-text="pausedTitle">Paused</h2>
+          <div class="paused-actions">
+            <button id="resumeBtn" class="primary-btn" type="button" data-text="resumeBtn">Resume</button>
+            <button id="endRoundBtn" class="secondary-btn" type="button" data-text="endRoundBtn">End round</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="passBtn" class="pass-cta" type="button">
+        <span class="pass-cta-label" data-text="passBtn">Pass bomb</span>
+        <svg class="pass-arrow" viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="13 6 19 12 13 18"></polyline>
+        </svg>
+      </button>
+    </section>
+
+    <!-- Result / Explosion View -->
+    <section id="resultView" class="view view-result" aria-label="Round result" hidden>
+      <div class="boom-header">
+        <svg class="boom-icon" viewBox="0 0 64 64" aria-hidden="true">
+          <polygon points="32,4 39,21 57,16 46,31 60,44 41,44 37,60 27,45 9,50 18,34 6,21 25,22"></polygon>
+          <circle cx="32" cy="33" r="9"></circle>
+        </svg>
+        <div>
+          <h2 class="boom-title" data-text="boomTitle">BOOM!</h2>
+          <p class="final-prompt-meta"><span data-text="lastPromptLabel">Final prompt</span>: <strong id="finalPrompt" dir="auto"></strong></p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-label" data-text="statPasses">Passes</span>
+          <strong id="finalPasses" class="stat-value tabular">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label" data-text="statFuse">Fuse time</span>
+          <strong id="finalTime" class="stat-value tabular" dir="ltr">0.0s</strong>
+        </div>
+      </div>
+
+      <div class="wheel-card">
+        <div class="wheel-head">
+          <span class="wheel-title" data-text="penaltyTitle">Penalty wheel</span>
+          <strong id="penaltyOutput" class="penalty-output" dir="auto">—</strong>
+        </div>
+        <div class="wheel-stage">
+          <svg class="wheel-pointer" viewBox="0 0 24 18" aria-hidden="true">
+            <polygon points="12,18 2,0 22,0"></polygon>
+          </svg>
+          <svg id="wheelSvg" class="wheel-svg" viewBox="0 0 240 240" aria-label="Penalty wheel"></svg>
+          <button id="wheelCenterBtn" class="wheel-hub" type="button" aria-label="Spin penalty">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+              <polyline points="21 3 21 9 15 9"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button id="nextRoundBtn" class="primary-cta" type="button" data-text="nextRound">Next round</button>
+        <div class="secondary-row">
+          <button id="spinBtn" class="secondary-btn" type="button" data-text="spinBtn">Spin penalty</button>
+          <button id="shareResultBtn" class="secondary-btn" type="button" data-text="shareResult">Share report</button>
+          <button id="backSetupBtn" class="secondary-btn" type="button" data-text="backSetup">Categories</button>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
+    <form method="dialog" class="dialog-head">
       <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
     </form>
+
+    <button id="shareAppBtn" class="share-top-btn" type="button">
+      <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="18" cy="5" r="3"></circle>
+        <circle cx="6" cy="12" r="3"></circle>
+        <circle cx="18" cy="19" r="3"></circle>
+        <line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line>
+        <line x1="15.4" y1="6.5" x2="8.6" y2="10.5"></line>
+      </svg>
+      <span data-text="shareApp">Share game link</span>
+    </button>
+
+    <h3 data-text="rulesTitle">How to play</h3>
+    <p><strong data-text="rulesLead">Pass and play.</strong> <span data-text="rulesBody"></span></p>
+    <p><strong data-text="rulesTensionLead">Hidden fuse.</strong> <span data-text="rulesTensionBody"></span></p>
+
+    <h3 data-text="soundNoteTitle">Sound &amp; device tips</h3>
+    <p><strong data-text="soundNoteLead">Silent switch.</strong> <span data-text="soundNoteBody"></span></p>
+
+    <h3 data-text="prefsTitle">Preferences</h3>
+    <div class="pref-row">
+      <button id="testSoundBtn" class="secondary-btn" type="button" data-text="testSound">Test heartbeat</button>
+      <label class="check-row"><input id="vibrateToggle" type="checkbox" checked> <span data-text="vibrateLabel">Vibration feedback</span></label>
+    </div>
+
+    <h3 data-text="customTitle">Custom prompts</h3>
+    <p><strong data-text="customLead">One per line.</strong> <span data-text="customHelp"></span></p>
+    <textarea id="customInput" class="custom-input" rows="4" placeholder="One prompt per line…" aria-label="Custom prompts"></textarea>
+    <label class="check-row"><input id="customOnlyToggle" type="checkbox"> <span data-text="customOnlyLabel">Use custom prompts only</span></label>
+    <div class="custom-actions">
+      <button id="saveCustomBtn" class="secondary-btn" type="button" data-text="saveCustom">Save prompts</button>
+      <button id="customClearBtn" class="ghost-btn" type="button" data-text="customClear">Clear custom</button>
+      <span id="customStatus" class="custom-status" role="status"></span>
+    </div>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -66,7 +253,10 @@
     <!-- /web:install -->
     <footer>
       <p data-text="author"></p>
-      <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      <div class="footer-links">
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore more apps by TaiOne ↗</a>
+      </div>
     </footer>
   </dialog>
 </body>

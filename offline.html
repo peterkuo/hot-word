@@ -4,99 +4,1262 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="hot-word — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#f4f1ea">
+  <meta name="description" content="Hot Word — zero-setup pass-the-phone party bomb game with a hidden accelerating heartbeat timer and 120 bilingual prompts.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="hot-word">
-  <meta property="og:description" content="hot-word — a simple offline counter for phones, tablets and desktops.">
-  <title>hot-word</title>
+  <meta property="og:title" content="Hot Word">
+  <meta property="og:description" content="Zero-setup pass-the-phone party bomb game with a hidden accelerating heartbeat timer and 120 bilingual prompts.">
+  <meta property="og:url" content="https://peterkuo.github.io/hot-word/">
+  <meta property="og:image" content="https://peterkuo.github.io/hot-word/icons/app-512.png">
+  <title>Hot Word</title>
   <meta name="robots" content="noindex">
   <style>
-:root { --bg:#f5f3ec; --surface:#fffef9; --ink:#2c382f; --accent:#345747; --line:#e5e5dc; --radius:12px; --tap-min:44px; font: 100%/1.5 system-ui,sans-serif; background:var(--bg); color:var(--ink) }
-* { box-sizing:border-box }
-/* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
+:root {
+  --bg: #f4f1ea;
+  --surface: #fffdf8;
+  --surface-alt: #ebe6db;
+  --ink: #23201e;
+  --ink-soft: #5f5952;
+  --accent: #c93b2b;
+  --accent-dark: #a52d1f;
+  --accent-soft: #f6e1dd;
+  --line: #dfd9cc;
+  --safe: #345747;
+  --radius: 16px;
+  --tap-min: 44px;
+  --tension: 0;
+  --beat: 0;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", "Noto Sans TC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  --top-gap: 40px;
+}
+
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px,6svh,72px) }
+  :root { --top-gap: clamp(32px, 5svh, 60px); }
 }
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 28px; }
 }
-body { margin:0; padding:calc(env(safe-area-inset-top,0px) + var(--top-gap)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
-#language { min-width:max(7.4rem,112px); max-width:none; white-space:nowrap }
-button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
-p { margin-top:.25rem }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-footer a,summary { color:#345747; cursor:pointer }
-pre { white-space:pre-wrap; overflow-wrap:anywhere }
 
-#update[hidden] { display: none }
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { overflow-wrap:anywhere }
+* { box-sizing: border-box; }
 
-/* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
-#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
-#versions[open] { padding-bottom:10px }
-#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
-.current-version { font-weight:600 }
-#pastVersions { list-style:none; padding:0; margin:0 }
-#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
-#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
-#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
-#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
-#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
-#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
-#allVersions { width:100%; margin-top:4px; cursor:pointer }
-#versions [hidden] { display:none }
-#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
-#pastVersions a:active { opacity:.72 }
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(14px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px))
+    max(14px, env(safe-area-inset-left, 0px));
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+
+/* Full-bleed radial pulse vignette driven by hidden fuse tension */
+.pulse-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(circle at 50% 45%, transparent 32%, rgba(201, 59, 43, 0.72) 115%);
+  opacity: calc(var(--tension) * 0.24 + var(--beat) * (0.18 + var(--tension) * 0.44));
+  transition: opacity 90ms ease-out;
+}
+
+body[data-phase="idle"] .pulse-vignette {
+  opacity: 0;
+}
+
+body[data-phase="exploded"] .pulse-vignette {
+  background: radial-gradient(circle at 50% 38%, rgba(201, 59, 43, 0.16) 0%, rgba(165, 45, 31, 0.34) 100%);
+  opacity: 1;
+}
+
+body.boom-shake #appShell {
+  animation: boomShake 480ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@keyframes boomShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  12% { transform: translate3d(-10px, 6px, 0) rotate(-0.8deg); }
+  25% { transform: translate3d(10px, -7px, 0) rotate(0.9deg); }
+  38% { transform: translate3d(-8px, -5px, 0) rotate(-0.6deg); }
+  52% { transform: translate3d(7px, 6px, 0) rotate(0.5deg); }
+  68% { transform: translate3d(-4px, 3px, 0) rotate(-0.2deg); }
+  84% { transform: translate3d(3px, -2px, 0); }
+}
+
+main {
+  width: min(100%, 42rem);
+  min-width: 0;
+  min-height: calc(100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - max(16px, env(safe-area-inset-bottom, 0px)));
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2vh, 22px);
+  position: relative;
+  z-index: 1;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.brand-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.brand-meta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.byline {
+  color: var(--ink-soft);
+  opacity: 0.85;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  flex-shrink: 0;
+}
+
+/* Base controls */
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  color: var(--ink);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 80ms ease, background-color 120ms ease, opacity 120ms ease;
+}
+
+button:active {
+  transform: scale(0.975);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.icon-svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#muteBtn .icon-sound-off { display: none; }
+#muteBtn[aria-pressed="true"] .icon-sound-on { display: none; }
+#muteBtn[aria-pressed="true"] .icon-sound-off { display: block; }
+#muteBtn[aria-pressed="true"] {
+  color: var(--ink-soft);
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: 11rem;
+  white-space: nowrap;
+  font-size: 0.94rem;
+  padding: 8px 10px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Error fallback */
+.error-banner {
+  background: var(--accent-soft);
+  border: 1px solid #dfb2ab;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 0.92rem;
+}
+.error-banner[hidden] { display: none; }
+.error-banner p { margin: 0 0 8px; }
+.error-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Views */
+.view {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2.2vh, 22px);
+  min-height: 0;
+}
+.view[hidden] { display: none; }
+
+/* Idle View */
+.view-idle {
+  justify-content: space-between;
+}
+
+.hero-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: clamp(8px, 2vh, 24px) 8px 4px;
+  gap: 10px;
+  flex: 1 1 auto;
+}
+
+.emblem-wrap {
+  width: clamp(118px, 28vmin, 168px);
+  height: clamp(118px, 28vmin, 168px);
+}
+
+.bomb-emblem {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.emblem-aura {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  opacity: 0.2;
+}
+
+.emblem-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  opacity: 0.32;
+}
+
+.emblem-body {
+  fill: var(--accent);
+}
+
+.emblem-collar {
+  fill: var(--accent-dark);
+}
+
+.emblem-fuse {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.emblem-spark line {
+  stroke: #d4961a;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.emblem-wave {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tagline {
+  margin: 0;
+  font-size: clamp(1rem, 2.8vw, 1.2rem);
+  font-weight: 500;
+  color: var(--ink-soft);
+  max-width: 28ch;
+  text-wrap: balance;
+}
+
+.setup-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cat-chip {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.cat-chip.is-active {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+
+.chip-badge {
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+}
+
+.pace-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pace-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: var(--bg);
+  padding: 4px;
+  border-radius: 14px;
+}
+
+.seg-btn {
+  min-height: 48px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+  gap: 2px;
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+.seg-btn small {
+  font-size: 0.72rem;
+  font-weight: 500;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+
+.seg-btn.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(35, 32, 30, 0.12);
+}
+
+.primary-cta {
+  width: 100%;
+  min-height: clamp(60px, 9.5vh, 76px);
+  border-radius: 18px;
+  background: var(--accent);
+  color: #fff;
+  font-size: clamp(1.12rem, 3.2vw, 1.32rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 4px 0 var(--accent-dark);
+}
+
+.primary-cta:hover {
+  background: #bd3525;
+}
+
+.primary-cta:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--accent-dark);
+}
+
+/* Active Play View */
+.view-play {
+  justify-content: space-between;
+}
+
+.play-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.status-pill {
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.status-counter {
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  margin-inline-end: auto;
+  white-space: nowrap;
+}
+
+.status-counter strong {
+  color: var(--ink);
+  font-size: 1.05rem;
+}
+
+.ghost-btn {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 8px 12px;
+}
+
+.secondary-btn {
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding: 8px 14px;
+}
+
+.primary-btn {
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.96rem;
+  font-weight: 700;
+  padding: 10px 18px;
+}
+
+.prompt-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.tension-ring {
+  position: absolute;
+  width: min(86vw, 340px);
+  height: min(86vw, 340px);
+  max-width: 100%;
+  max-height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ring-track {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+  opacity: 0.7;
+}
+
+.ring-pulse {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: calc(2 + var(--tension) * 6 + var(--beat) * 5);
+  opacity: calc(0.18 + var(--tension) * 0.42 + var(--beat) * 0.4);
+  transform-origin: center;
+  transform: scale(calc(0.95 + var(--beat) * (0.04 + var(--tension) * 0.06)));
+  transition: transform 95ms ease-out, opacity 95ms ease-out, stroke-width 95ms ease-out;
+}
+
+.prompt-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: clamp(160px, 28vh, 240px);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-color: color-mix(in srgb, var(--line) calc(100% - var(--tension) * 70%), var(--accent));
+  border-radius: 26px;
+  padding: clamp(20px, 4vh, 36px) clamp(18px, 4vw, 32px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  box-shadow: 0 8px 28px rgba(35, 32, 30, 0.06);
+  transform: scale(calc(1 + var(--beat) * (0.008 + var(--tension) * 0.022)));
+  transition: transform 95ms ease-out, border-color 140ms ease;
+}
+
+.prompt-text {
+  margin: 0;
+  font-size: clamp(1.6rem, 5.4vw, 2.55rem);
+  font-weight: 800;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+
+.prompt-cue {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.paused-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: 24px;
+  background: rgba(244, 241, 234, 0.94);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 20px;
+}
+.paused-overlay[hidden] { display: none; }
+.paused-overlay h2 { margin: 0; font-size: 1.6rem; }
+.paused-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+.pass-cta {
+  width: 100%;
+  min-height: clamp(110px, 22vh, 186px);
+  border-radius: 24px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: clamp(1.38rem, 4.6vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 6px 0 #100e0d;
+}
+
+.pass-cta:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #100e0d;
+  background: var(--accent);
+}
+
+.pass-arrow {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* Result View */
+.view-result {
+  gap: 12px;
+}
+
+.boom-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: 18px;
+  padding: 12px 14px;
+}
+
+.boom-icon {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+}
+.boom-icon polygon {
+  fill: var(--accent);
+}
+.boom-icon circle {
+  fill: #f7c452;
+}
+
+.boom-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  font-weight: 900;
+  color: var(--accent);
+  line-height: 1.05;
+}
+
+.final-prompt-meta {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+.final-prompt-meta strong { color: var(--ink); }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.stat-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.stat-value {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.wheel-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.wheel-head {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wheel-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.penalty-output {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--accent);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.wheel-stage {
+  position: relative;
+  width: min(64vw, 224px);
+  height: min(64vw, 224px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.wheel-pointer {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 15px;
+  z-index: 3;
+  fill: var(--ink);
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,0.18));
+}
+
+.wheel-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform: rotate(0deg);
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: var(--surface);
+}
+
+.wheel-hub {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 50%;
+  padding: 0;
+  background: var(--ink);
+  color: var(--surface);
+  border: 3px solid var(--surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  touch-action: none;
+}
+
+.wheel-hub svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.result-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.secondary-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.secondary-row .secondary-btn {
+  padding: 8px 6px;
+  font-size: 0.86rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--surface);
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  z-index: 40;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+.toast[hidden] { display: none; }
+
+/* Help & Settings Dialog */
+dialog {
+  color: var(--ink);
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop {
+  background: rgba(35, 32, 30, 0.44);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+h2 { margin: 0; font-size: 1.25rem; }
+h3 { margin: 1.1rem 0 0.35rem; font-size: 1rem; }
+p { margin: 0.25rem 0 0.65rem; font-size: 0.94rem; line-height: 1.55; }
+
+.share-top-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--ink);
+  color: var(--surface);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.pref-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.check-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.check-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  accent-color: var(--accent);
+}
+
+.custom-input {
+  width: 100%;
+  min-height: 92px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.94rem;
+  background: var(--bg);
+  color: var(--ink);
+  resize: vertical;
+}
+
+.custom-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.custom-status {
+  font-size: 0.86rem;
+  color: var(--safe);
+  font-weight: 600;
+}
+
+#offline {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: 0.92rem;
+}
+
+/* Version history */
+#versions {
+  margin-block: 1rem;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--accent);
+}
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.92rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--ink-soft); }
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--surface-alt);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: 0.72; }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+footer a, summary { color: var(--accent); cursor: pointer; }
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+.footer-links a {
+  display: inline-block;
+  min-height: 36px;
+  line-height: 1.4;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.footer-links a:hover { text-decoration: underline; }
+.offline-more { display: block; font-weight: 600; color: var(--ink); }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (min-width: 760px) {
+  .view-result {
+    justify-content: space-between;
+  }
+  .wheel-stage {
+    width: 220px;
+    height: 220px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
-<body>
-  <main>
-    <header>
-      <strong dir="ltr">hot-word</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+<body data-phase="idle">
+  <div class="pulse-vignette" aria-hidden="true"></div>
+  <main id="appShell">
+    <header class="topbar">
+      <div class="brand">
+        <strong class="brand-name" data-text="appName">Hot Word</strong>
+        <span class="brand-meta" dir="ltr"><small id="version"></small> <small class="byline">by TaiOne</small></span>
+      </div>
+      <div class="header-controls">
+        <button id="muteBtn" class="icon-btn" type="button" aria-label="Mute sound" aria-pressed="false">
+          <svg class="icon-svg icon-sound-on" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+            <path d="M18.8 5.8a9 9 0 0 1 0 12.4"></path>
+          </svg>
+          <svg class="icon-svg icon-sound-off" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+            <line x1="22" y1="9" x2="16" y2="15"></line>
+            <line x1="16" y1="9" x2="22" y2="15"></line>
+          </svg>
+        </button>
+        <select id="language" aria-label="Language"></select>
+        <button id="help" class="icon-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
+
+    <div id="errorBanner" class="error-banner" role="alert" hidden>
+      <p id="errorMessage"></p>
+      <div class="error-actions">
+        <button id="reloadBtn" type="button">Restart</button>
+        <button id="resetDataBtn" type="button">Reset settings</button>
+      </div>
+    </div>
+
+    <!-- Idle / Setup View -->
+    <section id="idleView" class="view view-idle" aria-label="Setup">
+      <div class="hero-card">
+        <div class="emblem-wrap" aria-hidden="true">
+          <svg class="bomb-emblem" viewBox="0 0 140 140">
+            <circle class="emblem-aura" cx="66" cy="79" r="56"></circle>
+            <circle class="emblem-ring" cx="66" cy="79" r="46"></circle>
+            <path class="emblem-fuse" d="M76 42 Q89 22 106 28"></path>
+            <g class="emblem-spark" transform="translate(106 28)">
+              <line x1="-10" y1="0" x2="10" y2="0"></line>
+              <line x1="0" y1="-10" x2="0" y2="10"></line>
+              <line x1="-6" y1="-6" x2="6" y2="6"></line>
+              <line x1="-6" y1="6" x2="6" y2="-6"></line>
+            </g>
+            <rect class="emblem-collar" x="62" y="38" width="19" height="10" rx="3" transform="rotate(24 71 43)"></rect>
+            <circle class="emblem-body" cx="66" cy="79" r="34"></circle>
+            <polyline class="emblem-wave" points="42,80 53,80 58,68 65,93 72,62 77,85 82,80 90,80"></polyline>
+          </svg>
+        </div>
+        <p class="tagline" data-text="tagline">Say an answer aloud, pass the phone fast.</p>
+      </div>
+
+      <div class="setup-panel">
+        <div id="categoryList" class="chip-grid" role="group" aria-label="Categories"></div>
+        <div class="pace-row">
+          <span class="pace-label" data-text="paceLabel">Fuse pace</span>
+          <div id="paceControl" class="segmented" role="group" aria-label="Fuse pace">
+            <button type="button" class="seg-btn" data-pace="fast"><span data-text="paceFast">Fast</span><small dir="ltr">10–22s</small></button>
+            <button type="button" class="seg-btn is-active" data-pace="normal"><span data-text="paceNormal">Normal</span><small dir="ltr">18–45s</small></button>
+            <button type="button" class="seg-btn" data-pace="slow"><span data-text="paceSlow">Slow</span><small dir="ltr">30–60s</small></button>
+          </div>
+        </div>
+      </div>
+
+      <button id="startBtn" class="primary-cta" type="button" data-text="startBtn">Start bomb</button>
     </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <!-- Active / Paused View -->
+    <section id="playView" class="view view-play" aria-label="Active round" hidden>
+      <div class="play-status">
+        <span id="activeCatBadge" class="status-pill">All Mixed</span>
+        <span class="status-counter"><span data-text="passesPrefix">Passes</span> <strong id="passCount" class="tabular">0</strong></span>
+        <button id="pauseBtn" class="ghost-btn" type="button" data-text="pauseLabel">Pause</button>
+      </div>
+
+      <div class="prompt-stage">
+        <svg class="tension-ring" viewBox="0 0 260 260" aria-hidden="true">
+          <circle class="ring-track" cx="130" cy="130" r="118"></circle>
+          <circle class="ring-pulse" cx="130" cy="130" r="106"></circle>
+        </svg>
+        <div class="prompt-card">
+          <p id="promptText" class="prompt-text" dir="auto"></p>
+          <p id="passHint" class="prompt-cue" data-text="passHint">Say one matching answer, then tap to pass.</p>
+        </div>
+
+        <div id="pausedOverlay" class="paused-overlay" hidden>
+          <h2 data-text="pausedTitle">Paused</h2>
+          <div class="paused-actions">
+            <button id="resumeBtn" class="primary-btn" type="button" data-text="resumeBtn">Resume</button>
+            <button id="endRoundBtn" class="secondary-btn" type="button" data-text="endRoundBtn">End round</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="passBtn" class="pass-cta" type="button">
+        <span class="pass-cta-label" data-text="passBtn">Pass bomb</span>
+        <svg class="pass-arrow" viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="13 6 19 12 13 18"></polyline>
+        </svg>
+      </button>
+    </section>
+
+    <!-- Result / Explosion View -->
+    <section id="resultView" class="view view-result" aria-label="Round result" hidden>
+      <div class="boom-header">
+        <svg class="boom-icon" viewBox="0 0 64 64" aria-hidden="true">
+          <polygon points="32,4 39,21 57,16 46,31 60,44 41,44 37,60 27,45 9,50 18,34 6,21 25,22"></polygon>
+          <circle cx="32" cy="33" r="9"></circle>
+        </svg>
+        <div>
+          <h2 class="boom-title" data-text="boomTitle">BOOM!</h2>
+          <p class="final-prompt-meta"><span data-text="lastPromptLabel">Final prompt</span>: <strong id="finalPrompt" dir="auto"></strong></p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-label" data-text="statPasses">Passes</span>
+          <strong id="finalPasses" class="stat-value tabular">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label" data-text="statFuse">Fuse time</span>
+          <strong id="finalTime" class="stat-value tabular" dir="ltr">0.0s</strong>
+        </div>
+      </div>
+
+      <div class="wheel-card">
+        <div class="wheel-head">
+          <span class="wheel-title" data-text="penaltyTitle">Penalty wheel</span>
+          <strong id="penaltyOutput" class="penalty-output" dir="auto">—</strong>
+        </div>
+        <div class="wheel-stage">
+          <svg class="wheel-pointer" viewBox="0 0 24 18" aria-hidden="true">
+            <polygon points="12,18 2,0 22,0"></polygon>
+          </svg>
+          <svg id="wheelSvg" class="wheel-svg" viewBox="0 0 240 240" aria-label="Penalty wheel"></svg>
+          <button id="wheelCenterBtn" class="wheel-hub" type="button" aria-label="Spin penalty">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+              <polyline points="21 3 21 9 15 9"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button id="nextRoundBtn" class="primary-cta" type="button" data-text="nextRound">Next round</button>
+        <div class="secondary-row">
+          <button id="spinBtn" class="secondary-btn" type="button" data-text="spinBtn">Spin penalty</button>
+          <button id="shareResultBtn" class="secondary-btn" type="button" data-text="shareResult">Share report</button>
+          <button id="backSetupBtn" class="secondary-btn" type="button" data-text="backSetup">Categories</button>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
+    <form method="dialog" class="dialog-head">
       <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
     </form>
+
+    <button id="shareAppBtn" class="share-top-btn" type="button">
+      <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="18" cy="5" r="3"></circle>
+        <circle cx="6" cy="12" r="3"></circle>
+        <circle cx="18" cy="19" r="3"></circle>
+        <line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line>
+        <line x1="15.4" y1="6.5" x2="8.6" y2="10.5"></line>
+      </svg>
+      <span data-text="shareApp">Share game link</span>
+    </button>
+
+    <h3 data-text="rulesTitle">How to play</h3>
+    <p><strong data-text="rulesLead">Pass and play.</strong> <span data-text="rulesBody"></span></p>
+    <p><strong data-text="rulesTensionLead">Hidden fuse.</strong> <span data-text="rulesTensionBody"></span></p>
+
+    <h3 data-text="soundNoteTitle">Sound &amp; device tips</h3>
+    <p><strong data-text="soundNoteLead">Silent switch.</strong> <span data-text="soundNoteBody"></span></p>
+
+    <h3 data-text="prefsTitle">Preferences</h3>
+    <div class="pref-row">
+      <button id="testSoundBtn" class="secondary-btn" type="button" data-text="testSound">Test heartbeat</button>
+      <label class="check-row"><input id="vibrateToggle" type="checkbox" checked> <span data-text="vibrateLabel">Vibration feedback</span></label>
+    </div>
+
+    <h3 data-text="customTitle">Custom prompts</h3>
+    <p><strong data-text="customLead">One per line.</strong> <span data-text="customHelp"></span></p>
+    <textarea id="customInput" class="custom-input" rows="4" placeholder="One prompt per line…" aria-label="Custom prompts"></textarea>
+    <label class="check-row"><input id="customOnlyToggle" type="checkbox"> <span data-text="customOnlyLabel">Use custom prompts only</span></label>
+    <div class="custom-actions">
+      <button id="saveCustomBtn" class="secondary-btn" type="button" data-text="saveCustom">Save prompts</button>
+      <button id="customClearBtn" class="ghost-btn" type="button" data-text="customClear">Clear custom</button>
+      <span id="customStatus" class="custom-status" role="status"></span>
+    </div>
+
     <p data-text="fixedVersion"></p>
     <footer>
       <p data-text="author"></p>
-      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+      <div class="footer-links">
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
 
 Copyright (c) 2026 TaiOne
 
@@ -117,6 +1280,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
+        <span class="offline-more" data-text="moreApps"></span> <span dir="ltr">https://peterkuo.github.io/webApps/</span>
+      </div>
     </footer>
   </dialog>
 <script>
@@ -128,6 +1293,50 @@ const RELEASE = 'v001';
 const messages = {
   "en": {
     "name": "English",
+    "appName": "Hot Word",
+    "tagline": "Say an answer aloud, pass the phone fast.",
+    "startBtn": "Start bomb",
+    "passBtn": "Pass bomb",
+    "passHint": "Say one matching answer, then tap to pass.",
+    "paceLabel": "Fuse pace",
+    "paceFast": "Fast",
+    "paceNormal": "Normal",
+    "paceSlow": "Slow",
+    "boomTitle": "BOOM!",
+    "nextRound": "Next round",
+    "spinBtn": "Spin penalty",
+    "shareResult": "Share report",
+    "shareApp": "Share game link",
+    "backSetup": "Categories",
+    "resumeBtn": "Resume",
+    "endRoundBtn": "End round",
+    "pausedTitle": "Paused",
+    "pauseLabel": "Pause",
+    "muteLabel": "Mute sound",
+    "unmuteLabel": "Enable sound",
+    "passesPrefix": "Passes",
+    "statPasses": "Passes",
+    "statFuse": "Fuse time",
+    "lastPromptLabel": "Final prompt",
+    "penaltyTitle": "Penalty wheel",
+    "rulesTitle": "How to play",
+    "rulesLead": "Pass and play.",
+    "rulesBody": "Pick a category and tap Start. Call out an answer matching the prompt, tap the giant button, and pass the phone to the next person.",
+    "rulesTensionLead": "Hidden fuse.",
+    "rulesTensionBody": "Each round picks a random timer that is never shown. The heartbeat speeds up as the explosion nears. Whoever holds it when it blows spins the penalty wheel.",
+    "soundNoteTitle": "Sound & device tips",
+    "soundNoteLead": "Silent switch.",
+    "soundNoteBody": "Web Audio starts only after your first tap. Turn off your phone's silent switch to hear the heartbeat. Locking the screen or switching apps pauses the round.",
+    "prefsTitle": "Preferences",
+    "testSound": "Test heartbeat",
+    "vibrateLabel": "Vibration feedback",
+    "customTitle": "Custom prompts",
+    "customLead": "One per line.",
+    "customHelp": "Paste your own party prompts below. They stay saved only on this device and are never uploaded.",
+    "customOnlyLabel": "Use custom prompts only",
+    "saveCustom": "Save prompts",
+    "customClear": "Clear custom",
+    "moreApps": "Explore more apps by TaiOne ↗",
     "pastTitle": "Version history",
     "pastCurrent": "Current version",
     "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
@@ -158,6 +1367,50 @@ const messages = {
   },
   "zh-TW": {
     "name": "繁體中文",
+    "appName": "傳話炸彈",
+    "tagline": "喊出答案，馬上把手機傳給下一位。",
+    "startBtn": "開始引爆",
+    "passBtn": "傳給下一位",
+    "passHint": "喊出一個符合條件的答案，再點下方傳人。",
+    "paceLabel": "炸彈節奏",
+    "paceFast": "快",
+    "paceNormal": "中",
+    "paceSlow": "慢",
+    "boomTitle": "爆了！",
+    "nextRound": "再來一輪",
+    "spinBtn": "轉懲罰輪盤",
+    "shareResult": "分享戰報",
+    "shareApp": "分享遊戲連結",
+    "backSetup": "換題庫",
+    "resumeBtn": "繼續遊戲",
+    "endRoundBtn": "結束本輪",
+    "pausedTitle": "已暫停",
+    "pauseLabel": "暫停",
+    "muteLabel": "靜音",
+    "unmuteLabel": "開啟音效",
+    "passesPrefix": "已傳",
+    "statPasses": "傳遞次數",
+    "statFuse": "實際引爆",
+    "lastPromptLabel": "最後一題",
+    "penaltyTitle": "懲罰輪盤",
+    "rulesTitle": "玩法",
+    "rulesLead": "傳手機接力。",
+    "rulesBody": "選好題庫按開始，喊出一個符合條件的答案就點超大按鈕把手機傳給下一位。",
+    "rulesTensionLead": "完全隱藏倒數。",
+    "rulesTensionBody": "每輪引爆時間隨機，不顯示剩餘秒數。心跳聲與脈衝紅光會越來越急促，爆在誰手上就轉懲罰輪盤！",
+    "soundNoteTitle": "音效與裝置提醒",
+    "soundNoteLead": "靜音開關。",
+    "soundNoteBody": "首次互動後才會啟動音效，請先解除手機靜音以聽見心跳節奏。鎖屏或切換 App 時會自動暫停本輪。",
+    "prefsTitle": "偏好設定",
+    "testSound": "試聽心跳",
+    "vibrateLabel": "震動回饋",
+    "customTitle": "自訂題庫",
+    "customLead": "每行一題。",
+    "customHelp": "可直接貼入你們自己的聚會題目。所有題目只會儲存在這台裝置，不會上傳。",
+    "customOnlyLabel": "只用自訂題目",
+    "saveCustom": "儲存題目",
+    "customClear": "清空自訂",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
     "pastTitle": "歷史版本",
     "pastCurrent": "目前版本",
     "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
@@ -188,6 +1441,50 @@ const messages = {
   },
   "zh-CN": {
     "name": "简体中文",
+    "appName": "传话炸弹",
+    "tagline": "喊出答案，马上把手机传给下一位。",
+    "startBtn": "开始引爆",
+    "passBtn": "传给下一位",
+    "passHint": "喊出一个符合条件的答案，再点下方传人。",
+    "paceLabel": "炸弹节奏",
+    "paceFast": "快",
+    "paceNormal": "中",
+    "paceSlow": "慢",
+    "boomTitle": "爆了！",
+    "nextRound": "再来一轮",
+    "spinBtn": "转惩罚轮盘",
+    "shareResult": "分享战报",
+    "shareApp": "分享游戏链接",
+    "backSetup": "换题库",
+    "resumeBtn": "继续游戏",
+    "endRoundBtn": "结束本轮",
+    "pausedTitle": "已暂停",
+    "pauseLabel": "暂停",
+    "muteLabel": "静音",
+    "unmuteLabel": "开启音效",
+    "passesPrefix": "已传",
+    "statPasses": "传递次数",
+    "statFuse": "实际引爆",
+    "lastPromptLabel": "最后一题",
+    "penaltyTitle": "惩罚轮盘",
+    "rulesTitle": "玩法",
+    "rulesLead": "传手机接力。",
+    "rulesBody": "选好题库按开始，喊出一个符合条件的答案就点大按钮传给下一位。",
+    "rulesTensionLead": "隐藏倒计时。",
+    "rulesTensionBody": "每轮时间随机且不显示秒数。心跳声越来越快，爆在谁手上谁受罚！",
+    "soundNoteTitle": "音效与提示",
+    "soundNoteLead": "静音开关。",
+    "soundNoteBody": "首次点击后启动音效，请解除静音以听见心跳。切换应用会自动暂停。",
+    "prefsTitle": "偏好设置",
+    "testSound": "试听心跳",
+    "vibrateLabel": "震动反馈",
+    "customTitle": "自定义题库",
+    "customLead": "每行一题。",
+    "customHelp": "粘贴自定义题目，仅保存在本机，不会上传。",
+    "customOnlyLabel": "只用自定义题目",
+    "saveCustom": "保存题目",
+    "customClear": "清空自定义",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
     "pastTitle": "历史版本",
     "pastCurrent": "当前版本",
     "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
@@ -218,6 +1515,50 @@ const messages = {
   },
   "ja": {
     "name": "日本語",
+    "appName": "ホットワード爆弾",
+    "tagline": "答えを言って、すぐ次の人へ回そう。",
+    "startBtn": "スタート",
+    "passBtn": "次の人へパス",
+    "passHint": "答えを声に出してからタップして回します。",
+    "paceLabel": "テンポ",
+    "paceFast": "速い",
+    "paceNormal": "ふつう",
+    "paceSlow": "ゆっくり",
+    "boomTitle": "ドカン！",
+    "nextRound": "もう一回",
+    "spinBtn": "罰ゲームを回す",
+    "shareResult": "結果を共有",
+    "shareApp": "リンクを共有",
+    "backSetup": "お題を選ぶ",
+    "resumeBtn": "再開",
+    "endRoundBtn": "終了",
+    "pausedTitle": "一時停止中",
+    "pauseLabel": "一時停止",
+    "muteLabel": "消音",
+    "unmuteLabel": "音声オン",
+    "passesPrefix": "パス",
+    "statPasses": "パス回数",
+    "statFuse": "爆発まで",
+    "lastPromptLabel": "最後のお題",
+    "penaltyTitle": "罰ゲーム",
+    "rulesTitle": "遊び方",
+    "rulesLead": "回して遊ぶ。",
+    "rulesBody": "お題に合う答えを言ってから、大きなボタンをタップして次の人にスマホを渡します。",
+    "rulesTensionLead": "残り時間は秘密。",
+    "rulesTensionBody": "爆発までの時間はランダムで非表示。心音が早まり、爆発した人が罰ゲーム！",
+    "soundNoteTitle": "音声について",
+    "soundNoteLead": "マナーモード。",
+    "soundNoteBody": "最初のタップで音が有効になります。アプリを切り替えると一時停止します。",
+    "prefsTitle": "設定",
+    "testSound": "心音をテスト",
+    "vibrateLabel": "バイブレーション",
+    "customTitle": "カスタムお題",
+    "customLead": "1行に1つ。",
+    "customHelp": "独自のお題を端末内だけに保存します。送信はされません。",
+    "customOnlyLabel": "カスタムお題のみ使う",
+    "saveCustom": "保存",
+    "customClear": "消去",
+    "moreApps": "TaiOne の他のアプリを見る ↗",
     "pastTitle": "バージョン履歴",
     "pastCurrent": "現在のバージョン",
     "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
@@ -248,6 +1589,50 @@ const messages = {
   },
   "ko": {
     "name": "한국어",
+    "appName": "폭탄 말하기",
+    "tagline": "답을 외치고 바로 다음 사람에게 넘기세요.",
+    "startBtn": "시작하기",
+    "passBtn": "다음 사람에게",
+    "passHint": "답을 말한 뒤 버튼을 눌러 넘기세요.",
+    "paceLabel": "속도",
+    "paceFast": "빠름",
+    "paceNormal": "보통",
+    "paceSlow": "느림",
+    "boomTitle": "펑!",
+    "nextRound": "다음 라운드",
+    "spinBtn": "벌칙 돌리기",
+    "shareResult": "결과 공유",
+    "shareApp": "게임 링크 공유",
+    "backSetup": "주제 선택",
+    "resumeBtn": "계속하기",
+    "endRoundBtn": "종료",
+    "pausedTitle": "일시정지",
+    "pauseLabel": "일시정지",
+    "muteLabel": "음소거",
+    "unmuteLabel": "소리 켜기",
+    "passesPrefix": "패스",
+    "statPasses": "패스 횟수",
+    "statFuse": "폭발 시간",
+    "lastPromptLabel": "마지막 제시어",
+    "penaltyTitle": "벌칙 룰렛",
+    "rulesTitle": "게임 방법",
+    "rulesLead": "돌려가며 플레이.",
+    "rulesBody": "제시어에 맞는 답을 외친 후 큰 버튼을 눌러 휴대폰을 넘깁니다.",
+    "rulesTensionLead": "숨겨진 타이머.",
+    "rulesTensionBody": "남은 시간은 숨겨지며 심장 소리가 점점 빨라집니다. 터질 때 들고 있던 사람이 벌칙!",
+    "soundNoteTitle": "소리 안내",
+    "soundNoteLead": "무음 모드.",
+    "soundNoteBody": "첫 터치 후 소리가 재생됩니다. 화면을 벗어나면 자동 일시정지됩니다.",
+    "prefsTitle": "설정",
+    "testSound": "심장 소리 듣기",
+    "vibrateLabel": "진동 피드백",
+    "customTitle": "나만의 제시어",
+    "customLead": "한 줄에 하나씩.",
+    "customHelp": "입력한 제시어는 이 기기에만 저장되며 업로드되지 않습니다.",
+    "customOnlyLabel": "직접 입력한 제시어만 사용",
+    "saveCustom": "저장",
+    "customClear": "지우기",
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
     "pastTitle": "버전 기록",
     "pastCurrent": "현재 버전",
     "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
@@ -278,6 +1663,50 @@ const messages = {
   },
   "es": {
     "name": "Español",
+    "appName": "Bomba Verbal",
+    "tagline": "Di una respuesta y pasa el teléfono rápido.",
+    "startBtn": "Iniciar bomba",
+    "passBtn": "Pasar bomba",
+    "passHint": "Di una respuesta en voz alta y toca para pasar.",
+    "paceLabel": "Ritmo",
+    "paceFast": "Rápido",
+    "paceNormal": "Normal",
+    "paceSlow": "Lento",
+    "boomTitle": "¡BUM!",
+    "nextRound": "Siguiente ronda",
+    "spinBtn": "Girar reto",
+    "shareResult": "Compartir",
+    "shareApp": "Compartir enlace",
+    "backSetup": "Categorías",
+    "resumeBtn": "Continuar",
+    "endRoundBtn": "Terminar",
+    "pausedTitle": "En pausa",
+    "pauseLabel": "Pausa",
+    "muteLabel": "Silenciar",
+    "unmuteLabel": "Activar sonido",
+    "passesPrefix": "Pases",
+    "statPasses": "Pases",
+    "statFuse": "Tiempo",
+    "lastPromptLabel": "Último reto",
+    "penaltyTitle": "Ruleta",
+    "rulesTitle": "Cómo jugar",
+    "rulesLead": "Pasa el móvil.",
+    "rulesBody": "Di algo que encaje con el tema y toca el botón grande para pasar el turno.",
+    "rulesTensionLead": "Mecha oculta.",
+    "rulesTensionBody": "El tiempo es secreto y el latido se acelera hasta explotar.",
+    "soundNoteTitle": "Sonido",
+    "soundNoteLead": "Modo silencio.",
+    "soundNoteBody": "El audio empieza tras tu primer toque. Al salir de la app se pausa la ronda.",
+    "prefsTitle": "Preferencias",
+    "testSound": "Probar latido",
+    "vibrateLabel": "Vibración",
+    "customTitle": "Temas propios",
+    "customLead": "Uno por línea.",
+    "customHelp": "Tus temas solo se guardan en este dispositivo.",
+    "customOnlyLabel": "Usar solo temas propios",
+    "saveCustom": "Guardar",
+    "customClear": "Borrar",
+    "moreApps": "Más apps de TaiOne ↗",
     "pastTitle": "Historial de versiones",
     "pastCurrent": "Versión actual",
     "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
@@ -308,6 +1737,50 @@ const messages = {
   },
   "pt": {
     "name": "Português",
+    "appName": "Bomba de Palavras",
+    "tagline": "Fale uma resposta e passe o celular rápido.",
+    "startBtn": "Iniciar bomba",
+    "passBtn": "Passar bomba",
+    "passHint": "Fale uma resposta e toque para passar.",
+    "paceLabel": "Ritmo",
+    "paceFast": "Rápido",
+    "paceNormal": "Normal",
+    "paceSlow": "Lento",
+    "boomTitle": "BUM!",
+    "nextRound": "Próxima rodada",
+    "spinBtn": "Girar prenda",
+    "shareResult": "Compartilhar",
+    "shareApp": "Compartilhar link",
+    "backSetup": "Temas",
+    "resumeBtn": "Retomar",
+    "endRoundBtn": "Encerrar",
+    "pausedTitle": "Pausado",
+    "pauseLabel": "Pausar",
+    "muteLabel": "Silenciar",
+    "unmuteLabel": "Ativar som",
+    "passesPrefix": "Passes",
+    "statPasses": "Passes",
+    "statFuse": "Tempo",
+    "lastPromptLabel": "Último tema",
+    "penaltyTitle": "Roleta",
+    "rulesTitle": "Como jogar",
+    "rulesLead": "Passe o celular.",
+    "rulesBody": "Diga uma resposta que combine com o tema e toque no botão grande.",
+    "rulesTensionLead": "Tempo oculto.",
+    "rulesTensionBody": "O relógio fica escondido e o batimento acelera até explodir.",
+    "soundNoteTitle": "Som",
+    "soundNoteLead": "Modo silencioso.",
+    "soundNoteBody": "O áudio inicia após o primeiro toque. Sair do app pausa a rodada.",
+    "prefsTitle": "Preferências",
+    "testSound": "Testar batimento",
+    "vibrateLabel": "Vibração",
+    "customTitle": "Temas próprios",
+    "customLead": "Um por linha.",
+    "customHelp": "Salvo apenas neste dispositivo.",
+    "customOnlyLabel": "Usar só temas próprios",
+    "saveCustom": "Salvar",
+    "customClear": "Limpar",
+    "moreApps": "Mais apps de TaiOne ↗",
     "pastTitle": "Histórico de versões",
     "pastCurrent": "Versão atual",
     "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
@@ -338,6 +1811,50 @@ const messages = {
   },
   "fr": {
     "name": "Français",
+    "appName": "Bombe à Mots",
+    "tagline": "Donnez une réponse et passez vite le téléphone.",
+    "startBtn": "Lancer",
+    "passBtn": "Passer",
+    "passHint": "Annoncez une réponse puis touchez pour passer.",
+    "paceLabel": "Rythme",
+    "paceFast": "Rapide",
+    "paceNormal": "Normal",
+    "paceSlow": "Lent",
+    "boomTitle": "BOUM !",
+    "nextRound": "Manche suivante",
+    "spinBtn": "Tourner la roue",
+    "shareResult": "Partager",
+    "shareApp": "Partager le lien",
+    "backSetup": "Thèmes",
+    "resumeBtn": "Reprendre",
+    "endRoundBtn": "Arrêter",
+    "pausedTitle": "En pause",
+    "pauseLabel": "Pause",
+    "muteLabel": "Couper le son",
+    "unmuteLabel": "Activer le son",
+    "passesPrefix": "Passes",
+    "statPasses": "Passes",
+    "statFuse": "Durée",
+    "lastPromptLabel": "Dernier thème",
+    "penaltyTitle": "Roue des gages",
+    "rulesTitle": "Règles",
+    "rulesLead": "Passez le téléphone.",
+    "rulesBody": "Trouvez une réponse correspondant au thème et appuyez sur le grand bouton.",
+    "rulesTensionLead": "Mèche secrète.",
+    "rulesTensionBody": "Le compte à rebours est caché et le battement accélère jusqu’au boum.",
+    "soundNoteTitle": "Son",
+    "soundNoteLead": "Mode silencieux.",
+    "soundNoteBody": "Le son démarre après le premier clic. Quitter l’app met la manche en pause.",
+    "prefsTitle": "Préférences",
+    "testSound": "Tester le battement",
+    "vibrateLabel": "Vibration",
+    "customTitle": "Thèmes perso",
+    "customLead": "Un par ligne.",
+    "customHelp": "Conservés uniquement sur cet appareil.",
+    "customOnlyLabel": "Utiliser seulement mes thèmes",
+    "saveCustom": "Enregistrer",
+    "customClear": "Effacer",
+    "moreApps": "Autres apps de TaiOne ↗",
     "pastTitle": "Historique des versions",
     "pastCurrent": "Version actuelle",
     "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
@@ -368,6 +1885,50 @@ const messages = {
   },
   "de": {
     "name": "Deutsch",
+    "appName": "Wortbombe",
+    "tagline": "Antwort rufen und das Handy schnell weitergeben.",
+    "startBtn": "Starten",
+    "passBtn": "Weitergeben",
+    "passHint": "Antwort sagen und zum Weitergeben tippen.",
+    "paceLabel": "Tempo",
+    "paceFast": "Schnell",
+    "paceNormal": "Normal",
+    "paceSlow": "Langsam",
+    "boomTitle": "BUMM!",
+    "nextRound": "Nächste Runde",
+    "spinBtn": "Strafe drehen",
+    "shareResult": "Teilen",
+    "shareApp": "Link teilen",
+    "backSetup": "Kategorien",
+    "resumeBtn": "Weiter",
+    "endRoundBtn": "Beenden",
+    "pausedTitle": "Pausiert",
+    "pauseLabel": "Pause",
+    "muteLabel": "Stummschalten",
+    "unmuteLabel": "Ton an",
+    "passesPrefix": "Züge",
+    "statPasses": "Weitergaben",
+    "statFuse": "Laufzeit",
+    "lastPromptLabel": "Letzte Frage",
+    "penaltyTitle": "Strafenrad",
+    "rulesTitle": "Spielregeln",
+    "rulesLead": "Weiterreichen.",
+    "rulesBody": "Nenne eine passende Antwort und tippe auf die große Taste.",
+    "rulesTensionLead": "Versteckte Zeit.",
+    "rulesTensionBody": "Der Timer bleibt geheim und der Herzschlag wird schneller.",
+    "soundNoteTitle": "Ton",
+    "soundNoteLead": "Stummmodus.",
+    "soundNoteBody": "Ton startet erst nach dem ersten Tippen. Bei App-Wechsel wird pausiert.",
+    "prefsTitle": "Einstellungen",
+    "testSound": "Herzschlag testen",
+    "vibrateLabel": "Vibration",
+    "customTitle": "Eigene Themen",
+    "customLead": "Eins pro Zeile.",
+    "customHelp": "Wird nur lokal auf diesem Gerät gespeichert.",
+    "customOnlyLabel": "Nur eigene Themen nutzen",
+    "saveCustom": "Speichern",
+    "customClear": "Leeren",
+    "moreApps": "Weitere Apps von TaiOne ↗",
     "pastTitle": "Versionsverlauf",
     "pastCurrent": "Aktuelle Version",
     "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
@@ -398,6 +1959,50 @@ const messages = {
   },
   "it": {
     "name": "Italiano",
+    "appName": "Bomba di Parole",
+    "tagline": "Di’ una risposta e passa subito il telefono.",
+    "startBtn": "Avvia",
+    "passBtn": "Passa",
+    "passHint": "Pronuncia una risposta e tocca per passare.",
+    "paceLabel": "Ritmo",
+    "paceFast": "Veloce",
+    "paceNormal": "Normale",
+    "paceSlow": "Lento",
+    "boomTitle": "BOOM!",
+    "nextRound": "Altro giro",
+    "spinBtn": "Gira penitenza",
+    "shareResult": "Condividi",
+    "shareApp": "Condividi link",
+    "backSetup": "Temi",
+    "resumeBtn": "Riprendi",
+    "endRoundBtn": "Termina",
+    "pausedTitle": "In pausa",
+    "pauseLabel": "Pausa",
+    "muteLabel": "Silenzia",
+    "unmuteLabel": "Attiva audio",
+    "passesPrefix": "Passaggi",
+    "statPasses": "Passaggi",
+    "statFuse": "Durata",
+    "lastPromptLabel": "Ultimo tema",
+    "penaltyTitle": "Ruota",
+    "rulesTitle": "Come giocare",
+    "rulesLead": "Passa il telefono.",
+    "rulesBody": "Trova una risposta adatta e tocca il pulsante grande.",
+    "rulesTensionLead": "Timer segreto.",
+    "rulesTensionBody": "Il battito accelera finché la bomba non esplode.",
+    "soundNoteTitle": "Audio",
+    "soundNoteLead": "Silenzioso.",
+    "soundNoteBody": "L’audio parte al primo tocco. Uscire mette in pausa.",
+    "prefsTitle": "Preferenze",
+    "testSound": "Prova battito",
+    "vibrateLabel": "Vibrazione",
+    "customTitle": "Temi personalizzati",
+    "customLead": "Uno per riga.",
+    "customHelp": "Salvati solo su questo dispositivo.",
+    "customOnlyLabel": "Usa solo temi personalizzati",
+    "saveCustom": "Salva",
+    "customClear": "Svuota",
+    "moreApps": "Altre app di TaiOne ↗",
     "pastTitle": "Cronologia versioni",
     "pastCurrent": "Versione attuale",
     "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
@@ -428,6 +2033,50 @@ const messages = {
   },
   "ru": {
     "name": "Русский",
+    "appName": "Слово-бомба",
+    "tagline": "Назови ответ и быстро передай телефон.",
+    "startBtn": "Старт",
+    "passBtn": "Передать",
+    "passHint": "Скажи ответ вслух и нажми кнопку.",
+    "paceLabel": "Темп",
+    "paceFast": "Быстро",
+    "paceNormal": "Обычно",
+    "paceSlow": "Медленно",
+    "boomTitle": "БУМ!",
+    "nextRound": "Ещё раунд",
+    "spinBtn": "Крутить фант",
+    "shareResult": "Поделиться",
+    "shareApp": "Ссылка на игру",
+    "backSetup": "Темы",
+    "resumeBtn": "Продолжить",
+    "endRoundBtn": "Завершить",
+    "pausedTitle": "Пауза",
+    "pauseLabel": "Пауза",
+    "muteLabel": "Без звука",
+    "unmuteLabel": "Включить звук",
+    "passesPrefix": "Ходы",
+    "statPasses": "Передачи",
+    "statFuse": "Время",
+    "lastPromptLabel": "Последняя тема",
+    "penaltyTitle": "Колесо фантов",
+    "rulesTitle": "Правила",
+    "rulesLead": "Передавай телефон.",
+    "rulesBody": "Назови подходящий ответ и нажми большую кнопку.",
+    "rulesTensionLead": "Скрытый таймер.",
+    "rulesTensionBody": "Сердцебиение ускоряется до самого взрыва.",
+    "soundNoteTitle": "Звук",
+    "soundNoteLead": "Тихий режим.",
+    "soundNoteBody": "Звук включается после первого нажатия.",
+    "prefsTitle": "Настройки",
+    "testSound": "Тест звука",
+    "vibrateLabel": "Вибрация",
+    "customTitle": "Свои темы",
+    "customLead": "По одной в строке.",
+    "customHelp": "Хранятся только на этом устройстве.",
+    "customOnlyLabel": "Только свои темы",
+    "saveCustom": "Сохранить",
+    "customClear": "Очистить",
+    "moreApps": "Другие приложения TaiOne ↗",
     "pastTitle": "История версий",
     "pastCurrent": "Текущая версия",
     "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
@@ -458,6 +2107,50 @@ const messages = {
   },
   "tr": {
     "name": "Türkçe",
+    "appName": "Kelime Bombası",
+    "tagline": "Cevabı söyle ve telefonu hızla devret.",
+    "startBtn": "Başlat",
+    "passBtn": "Pasla",
+    "passHint": "Cevabı söyleyip dokunarak sıradakine ver.",
+    "paceLabel": "Hız",
+    "paceFast": "Hızlı",
+    "paceNormal": "Normal",
+    "paceSlow": "Yavaş",
+    "boomTitle": "BUM!",
+    "nextRound": "Yeni tur",
+    "spinBtn": "Çarkı çevir",
+    "shareResult": "Paylaş",
+    "shareApp": "Bağlantıyı paylaş",
+    "backSetup": "Konular",
+    "resumeBtn": "Devam et",
+    "endRoundBtn": "Bitir",
+    "pausedTitle": "Duraklatıldı",
+    "pauseLabel": "Duraklat",
+    "muteLabel": "Sessize al",
+    "unmuteLabel": "Sesi aç",
+    "passesPrefix": "Pas",
+    "statPasses": "Pas sayısı",
+    "statFuse": "Süre",
+    "lastPromptLabel": "Son konu",
+    "penaltyTitle": "Ceza çarkı",
+    "rulesTitle": "Nasıl oynanır",
+    "rulesLead": "Telefonu elden ele ver.",
+    "rulesBody": "Konuya uygun bir cevap söyle ve büyük düğmeye bas.",
+    "rulesTensionLead": "Gizli sayaç.",
+    "rulesTensionBody": "Kalp atışı patlayana kadar hızlanır.",
+    "soundNoteTitle": "Ses",
+    "soundNoteLead": "Sessiz mod.",
+    "soundNoteBody": "Ses ilk dokunuştan sonra başlar.",
+    "prefsTitle": "Tercihler",
+    "testSound": "Sesi dene",
+    "vibrateLabel": "Titreşim",
+    "customTitle": "Özel konular",
+    "customLead": "Her satıra bir tane.",
+    "customHelp": "Yalnızca bu cihazda saklanır.",
+    "customOnlyLabel": "Sadece özel konular",
+    "saveCustom": "Kaydet",
+    "customClear": "Temizle",
+    "moreApps": "TaiOne’un diğer uygulamaları ↗",
     "pastTitle": "Sürüm geçmişi",
     "pastCurrent": "Geçerli sürüm",
     "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
@@ -488,6 +2181,50 @@ const messages = {
   },
   "ar": {
     "name": "العربية",
+    "appName": "قنبلة الكلمات",
+    "tagline": "قل إجابة ومرّر الهاتف بسرعة.",
+    "startBtn": "ابدأ",
+    "passBtn": "مرّر القنبلة",
+    "passHint": "قل إجابة بصوت عالٍ ثم اضغط للتمرير.",
+    "paceLabel": "السرعة",
+    "paceFast": "سريع",
+    "paceNormal": "عادي",
+    "paceSlow": "بطيء",
+    "boomTitle": "بوم!",
+    "nextRound": "جولة جديدة",
+    "spinBtn": "أدر العجلة",
+    "shareResult": "مشاركة",
+    "shareApp": "مشاركة الرابط",
+    "backSetup": "الفئات",
+    "resumeBtn": "متابعة",
+    "endRoundBtn": "إنهاء",
+    "pausedTitle": "متوقف مؤقتًا",
+    "pauseLabel": "إيقاف مؤقت",
+    "muteLabel": "كتم الصوت",
+    "unmuteLabel": "تشغيل الصوت",
+    "passesPrefix": "التمريرات",
+    "statPasses": "التمريرات",
+    "statFuse": "الوقت",
+    "lastPromptLabel": "آخر سؤال",
+    "penaltyTitle": "عجلة العقاب",
+    "rulesTitle": "طريقة اللعب",
+    "rulesLead": "مرّر الهاتف.",
+    "rulesBody": "اذكر إجابة مناسبة ثم اضغط على الزر الكبير.",
+    "rulesTensionLead": "مؤقت مخفي.",
+    "rulesTensionBody": "تتسارع نبضات القلب حتى لحظة الانفجار.",
+    "soundNoteTitle": "الصوت",
+    "soundNoteLead": "الوضع الصامت.",
+    "soundNoteBody": "يبدأ الصوت بعد أول لمسة.",
+    "prefsTitle": "التفضيلات",
+    "testSound": "اختبار النبض",
+    "vibrateLabel": "الاهتزاز",
+    "customTitle": "أسئلة مخصصة",
+    "customLead": "سؤال في كل سطر.",
+    "customHelp": "تُحفظ محليًا على هذا الجهاز فقط.",
+    "customOnlyLabel": "الأسئلة المخصصة فقط",
+    "saveCustom": "حفظ",
+    "customClear": "مسح",
+    "moreApps": "تطبيقات أخرى من TaiOne ↗",
     "pastTitle": "سجل الإصدارات",
     "pastCurrent": "الإصدار الحالي",
     "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
@@ -518,6 +2255,50 @@ const messages = {
   },
   "hi": {
     "name": "हिन्दी",
+    "appName": "वर्ड बम",
+    "tagline": "जवाब बोलें और फोन तुरंत आगे बढ़ाएँ।",
+    "startBtn": "शुरू करें",
+    "passBtn": "आगे दें",
+    "passHint": "जवाब बोलें और फिर बटन दबाएँ।",
+    "paceLabel": "गति",
+    "paceFast": "तेज़",
+    "paceNormal": "सामान्य",
+    "paceSlow": "धीमा",
+    "boomTitle": "बूम!",
+    "nextRound": "अगला राउंड",
+    "spinBtn": "चक्र घुमाएँ",
+    "shareResult": "साझा करें",
+    "shareApp": "लिंक साझा करें",
+    "backSetup": "श्रेणियाँ",
+    "resumeBtn": "जारी रखें",
+    "endRoundBtn": "समाप्त",
+    "pausedTitle": "रुका हुआ",
+    "pauseLabel": "रोकें",
+    "muteLabel": "म्यूट",
+    "unmuteLabel": "आवाज़ चालू",
+    "passesPrefix": "पास",
+    "statPasses": "पास",
+    "statFuse": "समय",
+    "lastPromptLabel": "आखिरी सवाल",
+    "penaltyTitle": "सज़ा चक्र",
+    "rulesTitle": "कैसे खेलें",
+    "rulesLead": "फोन घुमाएँ।",
+    "rulesBody": "सही जवाब बोलें और बड़ा बटन दबाकर फोन आगे दें।",
+    "rulesTensionLead": "छिपा टाइमर।",
+    "rulesTensionBody": "दिल की धड़कन फटने तक तेज़ होती जाती है।",
+    "soundNoteTitle": "आवाज़",
+    "soundNoteLead": "साइलेंट मोड।",
+    "soundNoteBody": "पहले टैप के बाद आवाज़ शुरू होती है।",
+    "prefsTitle": "पसंद",
+    "testSound": "धड़कन सुनें",
+    "vibrateLabel": "वाइब्रेशन",
+    "customTitle": "कस्टम सवाल",
+    "customLead": "हर लाइन में एक।",
+    "customHelp": "केवल इसी डिवाइस पर सहेजा जाता है।",
+    "customOnlyLabel": "केवल कस्टम सवाल",
+    "saveCustom": "सहेजें",
+    "customClear": "साफ़ करें",
+    "moreApps": "TaiOne के अन्य ऐप ↗",
     "pastTitle": "संस्करण इतिहास",
     "pastCurrent": "मौजूदा संस्करण",
     "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
@@ -548,6 +2329,50 @@ const messages = {
   },
   "bn": {
     "name": "বাংলা",
+    "appName": "শব্দ বোমা",
+    "tagline": "উত্তর বলে দ্রুত ফোন পরের জনকে দিন।",
+    "startBtn": "শুরু",
+    "passBtn": "পাস করুন",
+    "passHint": "উত্তর বলে বড় বাটনে ট্যাপ করুন।",
+    "paceLabel": "গতি",
+    "paceFast": "দ্রুত",
+    "paceNormal": "সাধারণ",
+    "paceSlow": "ধীর",
+    "boomTitle": "বুম!",
+    "nextRound": "পরের রাউন্ড",
+    "spinBtn": "চাকা ঘোরান",
+    "shareResult": "শেয়ার",
+    "shareApp": "লিঙ্ক শেয়ার",
+    "backSetup": "বিষয়",
+    "resumeBtn": "চালিয়ে যান",
+    "endRoundBtn": "শেষ করুন",
+    "pausedTitle": "বিরতি",
+    "pauseLabel": "বিরতি",
+    "muteLabel": "নীরব",
+    "unmuteLabel": "শব্দ চালু",
+    "passesPrefix": "পাস",
+    "statPasses": "পাস সংখ্যা",
+    "statFuse": "সময়",
+    "lastPromptLabel": "শেষ প্রশ্ন",
+    "penaltyTitle": "সাজা চাকা",
+    "rulesTitle": "খেলার নিয়ম",
+    "rulesLead": "ফোন ঘোরান।",
+    "rulesBody": "উত্তর বলে বড় বাটন টিপে পরের জনকে দিন।",
+    "rulesTensionLead": "গোপন সময়।",
+    "rulesTensionBody": "হৃৎস্পন্দন বিস্ফোরণের আগে দ্রুত হয়।",
+    "soundNoteTitle": "শব্দ",
+    "soundNoteLead": "সাইলেন্ট মোড।",
+    "soundNoteBody": "প্রথম ট্যাপের পর শব্দ চালু হয়।",
+    "prefsTitle": "পছন্দ",
+    "testSound": "শব্দ পরীক্ষা",
+    "vibrateLabel": "ভাইব্রেশন",
+    "customTitle": "নিজের প্রশ্ন",
+    "customLead": "প্রতি লাইনে একটি।",
+    "customHelp": "শুধু এই ডিভাইসেই সংরক্ষিত থাকে।",
+    "customOnlyLabel": "শুধু নিজের প্রশ্ন",
+    "saveCustom": "সংরক্ষণ",
+    "customClear": "মুছুন",
+    "moreApps": "TaiOne-এর আরও অ্যাপ ↗",
     "pastTitle": "সংস্করণের ইতিহাস",
     "pastCurrent": "বর্তমান সংস্করণ",
     "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
@@ -578,6 +2403,50 @@ const messages = {
   },
   "id": {
     "name": "Bahasa Indonesia",
+    "appName": "Bom Kata",
+    "tagline": "Sebutkan jawaban lalu oper ponsel secepatnya.",
+    "startBtn": "Mulai",
+    "passBtn": "Oper bom",
+    "passHint": "Ucapkan jawaban lalu ketuk untuk mengoper.",
+    "paceLabel": "Tempo",
+    "paceFast": "Cepat",
+    "paceNormal": "Normal",
+    "paceSlow": "Lambat",
+    "boomTitle": "BOOM!",
+    "nextRound": "Ronde lagi",
+    "spinBtn": "Putar roda",
+    "shareResult": "Bagikan",
+    "shareApp": "Bagikan tautan",
+    "backSetup": "Kategori",
+    "resumeBtn": "Lanjutkan",
+    "endRoundBtn": "Akhiri",
+    "pausedTitle": "Dijeda",
+    "pauseLabel": "Jeda",
+    "muteLabel": "Bisukan",
+    "unmuteLabel": "Suara aktif",
+    "passesPrefix": "Oper",
+    "statPasses": "Operan",
+    "statFuse": "Waktu",
+    "lastPromptLabel": "Topik akhir",
+    "penaltyTitle": "Roda hukuman",
+    "rulesTitle": "Cara main",
+    "rulesLead": "Oper ponsel.",
+    "rulesBody": "Sebut satu jawaban yang cocok lalu ketuk tombol besar.",
+    "rulesTensionLead": "Timer rahasia.",
+    "rulesTensionBody": "Detak jantung makin cepat sampai meledak.",
+    "soundNoteTitle": "Suara",
+    "soundNoteLead": "Mode senyap.",
+    "soundNoteBody": "Audio aktif setelah ketukan pertama.",
+    "prefsTitle": "Preferensi",
+    "testSound": "Uji detak",
+    "vibrateLabel": "Getaran",
+    "customTitle": "Topik sendiri",
+    "customLead": "Satu per baris.",
+    "customHelp": "Tersimpan lokal di perangkat ini saja.",
+    "customOnlyLabel": "Pakai topik sendiri saja",
+    "saveCustom": "Simpan",
+    "customClear": "Hapus",
+    "moreApps": "Aplikasi TaiOne lainnya ↗",
     "pastTitle": "Riwayat versi",
     "pastCurrent": "Versi saat ini",
     "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
@@ -608,6 +2477,50 @@ const messages = {
   },
   "vi": {
     "name": "Tiếng Việt",
+    "appName": "Bom Từ Vựng",
+    "tagline": "Nói nhanh đáp án rồi chuyền điện thoại ngay.",
+    "startBtn": "Bắt đầu",
+    "passBtn": "Chuyền bom",
+    "passHint": "Nói một đáp án rồi chạm nút để chuyền.",
+    "paceLabel": "Nhịp độ",
+    "paceFast": "Nhanh",
+    "paceNormal": "Vừa",
+    "paceSlow": "Chậm",
+    "boomTitle": "BÙM!",
+    "nextRound": "Vòng mới",
+    "spinBtn": "Quay phạt",
+    "shareResult": "Chia sẻ",
+    "shareApp": "Chia sẻ liên kết",
+    "backSetup": "Chủ đề",
+    "resumeBtn": "Tiếp tục",
+    "endRoundBtn": "Kết thúc",
+    "pausedTitle": "Tạm dừng",
+    "pauseLabel": "Tạm dừng",
+    "muteLabel": "Tắt tiếng",
+    "unmuteLabel": "Bật tiếng",
+    "passesPrefix": "Lượt",
+    "statPasses": "Số lần chuyền",
+    "statFuse": "Thời gian",
+    "lastPromptLabel": "Chủ đề cuối",
+    "penaltyTitle": "Vòng quay",
+    "rulesTitle": "Cách chơi",
+    "rulesLead": "Chuyền điện thoại.",
+    "rulesBody": "Nói một đáp án phù hợp rồi chạm nút lớn.",
+    "rulesTensionLead": "Đồng hồ ẩn.",
+    "rulesTensionBody": "Nhịp tim dồn dập dần cho đến khi nổ.",
+    "soundNoteTitle": "Âm thanh",
+    "soundNoteLead": "Chế độ im lặng.",
+    "soundNoteBody": "Âm thanh chỉ bật sau lần chạm đầu tiên.",
+    "prefsTitle": "Tùy chọn",
+    "testSound": "Nghe thử",
+    "vibrateLabel": "Rung phản hồi",
+    "customTitle": "Chủ đề tự nhập",
+    "customLead": "Mỗi dòng một câu.",
+    "customHelp": "Chỉ lưu cục bộ trên thiết bị này.",
+    "customOnlyLabel": "Chỉ dùng chủ đề tự nhập",
+    "saveCustom": "Lưu",
+    "customClear": "Xóa",
+    "moreApps": "Ứng dụng khác của TaiOne ↗",
     "pastTitle": "Lịch sử phiên bản",
     "pastCurrent": "Phiên bản hiện tại",
     "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
@@ -638,6 +2551,50 @@ const messages = {
   },
   "th": {
     "name": "ไทย",
+    "appName": "ระเบิดคำศัพท์",
+    "tagline": "พูดคำตอบแล้วส่งมือถือให้คนต่อไปทันที",
+    "startBtn": "เริ่มเกม",
+    "passBtn": "ส่งต่อ",
+    "passHint": "พูดคำตอบแล้วแตะปุ่มเพื่อส่งต่อ",
+    "paceLabel": "จังหวะ",
+    "paceFast": "เร็ว",
+    "paceNormal": "กลาง",
+    "paceSlow": "ช้า",
+    "boomTitle": "ตู้ม!",
+    "nextRound": "รอบถัดไป",
+    "spinBtn": "หมุนบทลงโทษ",
+    "shareResult": "แชร์ผล",
+    "shareApp": "แชร์ลิงก์",
+    "backSetup": "หมวดหมู่",
+    "resumeBtn": "เล่นต่อ",
+    "endRoundBtn": "จบรอบ",
+    "pausedTitle": "หยุดชั่วคราว",
+    "pauseLabel": "หยุด",
+    "muteLabel": "ปิดเสียง",
+    "unmuteLabel": "เปิดเสียง",
+    "passesPrefix": "ส่ง",
+    "statPasses": "จำนวนครั้งที่ส่ง",
+    "statFuse": "เวลา",
+    "lastPromptLabel": "โจทย์สุดท้าย",
+    "penaltyTitle": "วงล้อลงโทษ",
+    "rulesTitle": "วิธีเล่น",
+    "rulesLead": "ส่งมือถือเล่นต่อกัน",
+    "rulesBody": "พูดคำตอบให้ตรงโจทย์แล้วกดปุ่มใหญ่ส่งให้คนถัดไป",
+    "rulesTensionLead": "ซ่อนเวลา",
+    "rulesTensionBody": "เสียงหัวใจจะเต้นเร็วขึ้นเรื่อย ๆ จนกว่าจะระเบิด",
+    "soundNoteTitle": "เสียง",
+    "soundNoteLead": "โหมดเงียบ",
+    "soundNoteBody": "เสียงจะเริ่มทำงานหลังการแตะครั้งแรก",
+    "prefsTitle": "ตั้งค่า",
+    "testSound": "ลองฟังเสียง",
+    "vibrateLabel": "สั่นเตือน",
+    "customTitle": "โจทย์กำหนดเอง",
+    "customLead": "บรรทัดละหนึ่งข้อ",
+    "customHelp": "บันทึกไว้ในอุปกรณ์นี้เท่านั้น",
+    "customOnlyLabel": "ใช้เฉพาะโจทย์กำหนดเอง",
+    "saveCustom": "บันทึก",
+    "customClear": "ล้าง",
+    "moreApps": "แอปอื่น ๆ ของ TaiOne ↗",
     "pastTitle": "ประวัติเวอร์ชัน",
     "pastCurrent": "เวอร์ชันปัจจุบัน",
     "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
@@ -689,49 +2646,1148 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
-const el = id => document.getElementById(id);
-const storageKey = 'hot-word.language';
-const language = el('language');
-const dialog = document.querySelector('dialog');
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
-el('version').textContent = RELEASE;
-language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+// 120 curated bilingual (zh-TW / en) party prompts across 4 categories (30 each).
+const PROMPT_CATEGORIES = [
+  { id: 'mixed', zh: '綜合混抽', en: 'All Mixed' },
+  { id: 'icebreaker', zh: '日常破冰', en: 'Everyday' },
+  { id: 'foodie', zh: '吃貨夜市', en: 'Food & Night Market' },
+  { id: 'workplace', zh: '職場辛辣', en: 'Work & Life' },
+  { id: 'pop', zh: '動漫流行', en: 'Pop & Geek' }
+];
 
-function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
-  const t = messages[code];
-  document.documentElement.lang = code;
-  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
-  language.options[0].textContent = t.auto;
-  language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+const BUILTIN_PROMPTS = [
+  // Everyday Icebreakers (icebreaker: 30)
+  { id: 'i01', cat: 'icebreaker', zh: '紅色又能吃的東西', en: 'Something red that you can eat' },
+  { id: 'i02', cat: 'icebreaker', zh: '手機裡大家幾乎都有裝的 App', en: 'An app almost everyone has on their phone' },
+  { id: 'i03', cat: 'icebreaker', zh: '去日本旅遊必買的東西', en: 'A must-buy souvenir from Japan' },
+  { id: 'i04', cat: 'icebreaker', zh: '超商隨時買得到的小物', en: 'Something you can always grab at a convenience store' },
+  { id: 'i05', cat: 'icebreaker', zh: '下雨天最討厭遇到的事', en: 'The worst thing about a rainy day' },
+  { id: 'i06', cat: 'icebreaker', zh: '出門最容易忘記帶的東西', en: 'Something people forget to bring when leaving home' },
+  { id: 'i07', cat: 'icebreaker', zh: '打開冰箱最常見的東西', en: 'Something almost always inside a fridge' },
+  { id: 'i08', cat: 'icebreaker', zh: '飯店房間一定會有的備品', en: 'Something always found in a hotel room' },
+  { id: 'i09', cat: 'icebreaker', zh: '搭飛機時一定會帶或做的事', en: 'Something to bring or do on a flight' },
+  { id: 'i10', cat: 'icebreaker', zh: '夏天開冷氣以外的消暑方式', en: 'A way to cool down besides cranking the AC' },
+  { id: 'i11', cat: 'icebreaker', zh: '浴室裡一定會出現的物品', en: 'An item you find in almost every bathroom' },
+  { id: 'i12', cat: 'icebreaker', zh: '圓形而且每天會看到的東西', en: 'Something round you see every day' },
+  { id: 'i13', cat: 'icebreaker', zh: '會在半夜突然很想做的事', en: 'Something you suddenly want to do at midnight' },
+  { id: 'i14', cat: 'icebreaker', zh: '小時候買過最懷念的文具或玩具', en: 'A nostalgic toy or stationery from childhood' },
+  { id: 'i15', cat: 'icebreaker', zh: '一聽到就會馬上微笑的聲音', en: 'A sound that instantly makes you smile' },
+  { id: 'i16', cat: 'icebreaker', zh: '週末耍廢的標準配備', en: 'An essential for a lazy weekend at home' },
+  { id: 'i17', cat: 'icebreaker', zh: '送禮絕對不會踩雷的東西', en: 'A safe gift that almost nobody dislikes' },
+  { id: 'i18', cat: 'icebreaker', zh: '在公園裡常看到的人或東西', en: 'Something or someone you often see at a park' },
+  { id: 'i19', cat: 'icebreaker', zh: '會讓你秒睡的事物', en: 'Something that puts you to sleep immediately' },
+  { id: 'i20', cat: 'icebreaker', zh: '搬家時最不想搬的重物', en: 'The worst heavy item to move when changing homes' },
+  { id: 'i21', cat: 'icebreaker', zh: '有輪子但不是汽車的東西', en: 'Something with wheels that is not a car' },
+  { id: 'i22', cat: 'icebreaker', zh: '白色而且容易弄髒的東西', en: 'Something white that gets dirty way too easily' },
+  { id: 'i23', cat: 'icebreaker', zh: '過年聚會長輩一定會問的問題', en: 'A classic question relatives ask at family dinners' },
+  { id: 'i24', cat: 'icebreaker', zh: '會突然不見、永遠找不到另一隻的東西', en: 'Something whose matching pair always vanishes' },
+  { id: 'i25', cat: 'icebreaker', zh: '捷運或公車上常看到的行為', en: 'A common habit you spot on the subway or bus' },
+  { id: 'i26', cat: 'icebreaker', zh: '需要用電池才能動的東西', en: 'Something that needs batteries to work' },
+  { id: 'i27', cat: 'icebreaker', zh: '海邊度假必備的物品', en: 'A must-pack item for a beach trip' },
+  { id: 'i28', cat: 'icebreaker', zh: '讓人覺得「長大了」的瞬間', en: 'A moment that makes you realize you are an adult' },
+  { id: 'i29', cat: 'icebreaker', zh: '第一次約會容易加分的舉動', en: 'A small move that earns bonus points on a first date' },
+  { id: 'i30', cat: 'icebreaker', zh: '你家抽屜深處一定藏著的東西', en: 'Something definitely hiding in the back of a junk drawer' },
+
+  // Food & Night Market (foodie: 30)
+  { id: 'f01', cat: 'foodie', zh: '夜市超過 100 元的小吃', en: 'A street-food dish or snack that costs over $5' },
+  { id: 'f02', cat: 'foodie', zh: '手搖飲必點的人氣配料', en: 'A classic topping for bubble tea or milkshakes' },
+  { id: 'f03', cat: 'foodie', zh: '吃火鍋絕對不能少的食材', en: 'An essential ingredient for hot pot' },
+  { id: 'f04', cat: 'foodie', zh: '宵夜吃下去會有罪惡感的食物', en: 'A guilty-pleasure late-night snack' },
+  { id: 'f05', cat: 'foodie', zh: '台灣早餐店一定會有的品項', en: 'A staple item on a classic diner breakfast menu' },
+  { id: 'f06', cat: 'foodie', zh: '聞到味道就會立刻流口水的食物', en: 'A food whose smell makes your mouth water instantly' },
+  { id: 'f07', cat: 'foodie', zh: '需要用手抓才好吃的食物', en: 'A food that tastes way better eaten with your hands' },
+  { id: 'f08', cat: 'foodie', zh: '吃下去會掉滿地屑屑的東西', en: 'A snack that leaves crumbs everywhere' },
+  { id: 'f09', cat: 'foodie', zh: '披薩上會出現但有人討厭的配料', en: 'A pizza topping that sparks heated debates' },
+  { id: 'f10', cat: 'foodie', zh: '泡麵升級時大家最愛加的料', en: 'The best add-in to upgrade instant noodles' },
+  { id: 'f11', cat: 'foodie', zh: '吃到飽餐廳最容易先回本的食物', en: 'Something people grab first at an all-you-can-eat buffet' },
+  { id: 'f12', cat: 'foodie', zh: '味道超重、吃完不敢講話的食物', en: 'A food that guarantees strong breath afterward' },
+  { id: 'f13', cat: 'foodie', zh: '夏天限定、讓人等了一整年的冰品或水果', en: 'A summer fruit or cold treat worth waiting all year for' },
+  { id: 'f14', cat: 'foodie', zh: '拉麵或牛肉麵裡的靈魂配角', en: 'A side topping that makes noodle soup shine' },
+  { id: 'f15', cat: 'foodie', zh: '便當裡最容易被挑掉的配菜', en: 'The side dish people pick out of a lunch box' },
+  { id: 'f16', cat: 'foodie', zh: '鹹酥雞攤必點的炸物', en: 'A must-order item at a fried street-snack stall' },
+  { id: 'f17', cat: 'foodie', zh: '超容易沾到衣服的白衣服殺手食物', en: 'A food guaranteed to stain a clean white shirt' },
+  { id: 'f18', cat: 'foodie', zh: '居酒屋或熱炒店常點的下酒菜', en: 'A classic bar bite to pair with cold drinks' },
+  { id: 'f19', cat: 'foodie', zh: '不用咬太久、滑順好入口的甜點', en: 'A silky dessert you barely need to chew' },
+  { id: 'f20', cat: 'foodie', zh: '綠色而且健康但小孩常常拒吃的食物', en: 'A green healthy food kids often refuse to eat' },
+  { id: 'f21', cat: 'foodie', zh: '需要剥殼或去皮才吃得到的食物', en: 'A food you have to peel or shell before eating' },
+  { id: 'f22', cat: 'foodie', zh: '一吃就會停不下來的小零嘴', en: 'A crunchy snack you cannot stop eating once opened' },
+  { id: 'f23', cat: 'foodie', zh: '滷味攤一定有人會夾的料', en: 'A skewer or item everyone picks at a braised snack bar' },
+  { id: 'f24', cat: 'foodie', zh: '熱的跟冰的都超好喝的飲料', en: 'A drink that tastes great both hot and iced' },
+  { id: 'f25', cat: 'foodie', zh: '烤肉時最快被掃光的一道', en: 'The first thing to disappear at a BBQ' },
+  { id: 'f26', cat: 'foodie', zh: '早午餐店菜單上幾乎都有的詞', en: 'A word you see on almost every brunch menu' },
+  { id: 'f27', cat: 'foodie', zh: '酸到會讓你皺眉的食物或飲料', en: 'A food or drink sour enough to make you squint' },
+  { id: 'f28', cat: 'foodie', zh: '名字聽起來很高級其實超平價的食物', en: 'A humble food that sounds weirdly fancy' },
+  { id: 'f29', cat: 'foodie', zh: '減肥時最難戒掉的誘惑', en: 'The hardest craving to quit on a diet' },
+  { id: 'f30', cat: 'foodie', zh: '夜市裡除了吃的以外一定會看到的攤位', en: 'A non-food stall you always spot at a night market' },
+
+  // Work & Life Spice (workplace: 30)
+  { id: 'w01', cat: 'workplace', zh: '開會最常聽到的一句廢話', en: 'A corporate buzzword heard in way too many meetings' },
+  { id: 'w02', cat: 'workplace', zh: '老闆說出口讓人心涼半截的話', en: 'A phrase from a boss that instantly ruins your mood' },
+  { id: 'w03', cat: 'workplace', zh: '星期一早上最能拯救靈魂的東西', en: 'The one thing that saves you on Monday morning' },
+  { id: 'w04', cat: 'workplace', zh: '辦公室抽屜裡一定會囤的東西', en: 'Something coworkers always stash in a desk drawer' },
+  { id: 'w05', cat: 'workplace', zh: '下班倒數五分鐘才會突然來的事', en: 'Something that always happens five minutes before clock-out' },
+  { id: 'w06', cat: 'workplace', zh: '讓人立刻想請特休的理由', en: 'An instant excuse to take a paid day off' },
+  { id: 'w07', cat: 'workplace', zh: '訊息傳來只寫兩個字卻最嚇人的詞', en: 'A super short text message that triggers instant panic' },
+  { id: 'w08', cat: 'workplace', zh: '公司茶水間最常消失的東西', en: 'Something that keeps disappearing from the office pantry' },
+  { id: 'w09', cat: 'workplace', zh: '假裝很忙的經典演技', en: 'A classic trick to look busy at your desk' },
+  { id: 'w10', cat: 'workplace', zh: '回 Email 時超客氣但其實很火大的說法', en: 'A polite email phrase that secretly means you are annoyed' },
+  { id: 'w11', cat: 'workplace', zh: '面試官幾乎每一場都會問的問題', en: 'A question interviewers ask in almost every job interview' },
+  { id: 'w12', cat: 'workplace', zh: '發薪日當天最容易花掉的地方', en: 'The first thing people spend money on after payday' },
+  { id: 'w13', cat: 'workplace', zh: '同事在群組貼上會瞬間冷場的東西', en: 'Something sent in a work chat that makes everyone go silent' },
+  { id: 'w14', cat: 'workplace', zh: '遲到時最常被拿來用的藉口', en: 'A classic excuse people use for running late' },
+  { id: 'w15', cat: 'workplace', zh: '電腦當機時會立刻做出的反射動作', en: 'The first reflex when a computer suddenly freezes' },
+  { id: 'w16', cat: 'workplace', zh: '明明很貴但大家還是會乖乖掏錢的東西', en: 'Something overpriced that people still happily buy' },
+  { id: 'w17', cat: 'workplace', zh: '讓人後悔當初沒早點學會的技能', en: 'A life skill you wish you had learned way earlier' },
+  { id: 'w18', cat: 'workplace', zh: '視訊會議背景裡容易穿幫的東西', en: 'An embarrassing thing caught in a video-call background' },
+  { id: 'w19', cat: 'workplace', zh: '收到帳單時最讓人心痛的項目', en: 'The monthly bill that hurts your wallet the most' },
+  { id: 'w20', cat: 'workplace', zh: '自由工作或遠端上班最常見的誘惑', en: 'The biggest distraction when working from home' },
+  { id: 'w21', cat: 'workplace', zh: '離職前最後一週大家都會做的事', en: 'Something everyone does during their last week at a job' },
+  { id: 'w22', cat: 'workplace', zh: '手機電量剩 5% 時你會先做的事', en: 'The very first thing you do at 5% battery' },
+  { id: 'w23', cat: 'workplace', zh: '朋友說「我快到了」其實還在幹嘛', en: 'What a friend is actually doing when they text "on my way"' },
+  { id: 'w24', cat: 'workplace', zh: '職場上最讓人秒加分的貼心舉動', en: 'A thoughtful gesture that wins instant respect at work' },
+  { id: 'w25', cat: 'workplace', zh: '一打開就停不下來、不小心逛兩小時的網站', en: 'A site where two hours vanish without you noticing' },
+  { id: 'w26', cat: 'workplace', zh: '尾牙或聚餐抽獎最想中的獎項', en: 'The prize everyone hopes to win at a holiday raffle' },
+  { id: 'w27', cat: 'workplace', zh: '會讓你覺得「這個會根本可以發信就好」的情況', en: 'A meeting that clearly should have been an email' },
+  { id: 'w28', cat: 'workplace', zh: '現代人最常說「改天再約」的謊言情境', en: 'A classic situation where "let us catch up soon" never happens' },
+  { id: 'w29', cat: 'workplace', zh: '存不到錢最常見的隱形殺手', en: 'A sneaky spending habit that drains your savings' },
+  { id: 'w30', cat: 'workplace', zh: '加完班走在路上最想犒賞自己的事', en: 'The best reward after finishing a brutal late shift' },
+
+  // Pop Culture, Anime & Geek (pop: 30)
+  { id: 'p01', cat: 'pop', zh: '講出台詞大家都聽過的動畫', en: 'An anime with a quote almost everyone recognizes' },
+  { id: 'p02', cat: 'pop', zh: '宮崎駿作品裡令人難忘的角色', en: 'An unforgettable Studio Ghibli character' },
+  { id: 'p03', cat: 'pop', zh: '任天堂經典遊戲角色', en: 'A classic Nintendo video game character' },
+  { id: 'p04', cat: 'pop', zh: 'KTV 前奏一下全場會尖叫的嗨歌', en: 'A karaoke song that gets the whole room hyped' },
+  { id: 'p05', cat: 'pop', zh: '小時候放學衝回家必看的卡通', en: 'A cartoon you rushed home after school to watch' },
+  { id: 'p06', cat: 'pop', zh: '反派比主角還帥或更有魅力的作品', en: 'A story where the villain steals the spotlight' },
+  { id: 'p07', cat: 'pop', zh: '會讓你想再重刷三次的電影', en: 'A movie you could happily rewatch three more times' },
+  { id: 'p08', cat: 'pop', zh: '寶可夢裡顏色偏黃或可愛的傢伙', en: 'A cute or yellow Pokémon everyone remembers' },
+  { id: 'p09', cat: 'pop', zh: '超英雄電影裡最實用的超能力', en: 'The most practical superpower for real daily life' },
+  { id: 'p10', cat: 'pop', zh: '遊戲玩家一聽到就會緊張的音效或字詞', en: 'A sound or phrase that instantly stresses out gamers' },
+  { id: 'p11', cat: 'pop', zh: '動畫裡最強的「友情與熱血」經典橋段', en: 'A classic anime trope about friendship and power-ups' },
+  { id: 'p12', cat: 'pop', zh: '恐怖片裡角色做了一定會出事的蠢事', en: 'A dumb decision characters always make in horror movies' },
+  { id: 'p13', cat: 'pop', zh: '曾紅極一時的懷舊社群平台或通訊軟體', en: 'A nostalgic social platform or messenger app from the past' },
+  { id: 'p14', cat: 'pop', zh: '桌遊派對裡最容易讓人友盡的瞬間', en: 'A board-game moment that tests true friendships' },
+  { id: 'p15', cat: 'pop', zh: '如果能擁有一個哆啦A夢道具你會選', en: 'A sci-fi gadget you wish actually existed' },
+  { id: 'p16', cat: 'pop', zh: '動畫主角最常見的髮型或外觀特徵', en: 'A classic physical trait of an anime protagonist' },
+  { id: 'p17', cat: 'pop', zh: '電影裡會讓人哭掉一包衛生紙的情節', en: 'A movie plot twist guaranteed to make you cry' },
+  { id: 'p18', cat: 'pop', zh: '迷因梗圖裡大家最常用來形容自己的生物或動作', en: 'An iconic meme reaction everyone uses in group chats' },
+  { id: 'p19', cat: 'pop', zh: '科幻電影裡最常出現的未來科技', en: 'A futuristic tech trope found in every sci-fi film' },
+  { id: 'p20', cat: 'pop', zh: '一聽到某個樂團或歌手就會聯想到的時代', en: 'An artist or band that instantly screams a decade' },
+  { id: 'p21', cat: 'pop', zh: '遊戲卡關時大家最常做的事', en: 'What gamers do first when stuck on a hard boss' },
+  { id: 'p22', cat: 'pop', zh: '浪漫偶像劇或愛情片一定會出現的場景', en: 'A cliché scene in almost every rom-com' },
+  { id: 'p23', cat: 'pop', zh: '奇幻世界裡常見的職業或種族', en: 'A classic class or race in fantasy RPGs' },
+  { id: 'p24', cat: 'pop', zh: '你希望被翻拍成真人版的動畫或漫畫', en: 'An animated series you want a great live-action of' },
+  { id: 'p25', cat: 'pop', zh: '手機遊戲裡最讓人上癮或想課金的機制', en: 'A game mechanic that makes players keep tapping' },
+  { id: 'p26', cat: 'pop', zh: '派對聚會最容易吵起來的經典二選一話題', en: 'A harmless debate that always splits a friend group' },
+  { id: 'p27', cat: 'pop', zh: '偵探或推理作品裡的經典破案線索', en: 'A classic clue in detective and mystery stories' },
+  { id: 'p28', cat: 'pop', zh: '體育漫畫裡一定會出現的熱血動作', en: 'A dramatic move every sports anime includes' },
+  { id: 'p29', cat: 'pop', zh: '串流平台首頁總會默默推給你的片型', en: 'A genre streaming apps keep sneaking onto your feed' },
+  { id: 'p30', cat: 'pop', zh: '光看書名或片名就知道會超級好笑的題材', en: 'A comedy premise that sounds hilarious in one line' }
+];
+
+if (typeof module !== 'undefined') {
+  module.exports = { PROMPT_CATEGORIES, BUILTIN_PROMPTS };
 }
-language.onchange = () => {
-  choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
-  if (location.protocol !== 'file:') {
-    const url = new URL(location.href);
-    url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
-  }
-  translate();
-};
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
-translate();
+</script>
+<script>
+'use strict';
 
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+// Pure game logic, timing curves, shuffle bag, custom prompt parser, wheel math and safe storage.
+// Works both in browser globals and Node.js CommonJS unit tests.
+
+const SCHEMA_VERSION = 1;
+const STORAGE_KEY = 'hot-word.state';
+const PUBLIC_URL = 'https://peterkuo.github.io/hot-word/';
+
+const PACE_PRESETS = {
+  fast:   { id: 'fast',   minSec: 10, maxSec: 22 },
+  normal: { id: 'normal', minSec: 18, maxSec: 45 },
+  slow:   { id: 'slow',   minSec: 30, maxSec: 60 }
+};
+
+const PENALTIES = [
+  { id: 'sip',       zh: '喝一大口',           en: 'Take a big sip',             shortZh: '喝一口',   shortEn: 'Big sip',      color: '#c93b2b' },
+  { id: 'truth',     zh: '真心話 1 題',        en: 'Answer 1 truth',             shortZh: '真心話',   shortEn: 'Truth',        color: '#e6dfd3' },
+  { id: 'praise',    zh: '誇右邊 3 句',        en: 'Give 3 compliments',         shortZh: '誇右邊',   shortEn: 'Praise',       color: '#d97a4a' },
+  { id: 'safe',      zh: '免死金牌！躲過一劫', en: 'Lucky pass — safe!',         shortZh: '免死',     shortEn: 'Safe!',        color: '#345747' },
+  { id: 'sing',      zh: '哼唱 10 秒副歌',     en: 'Hum a 10s chorus',           shortZh: '哼副歌',   shortEn: 'Hum 10s',      color: '#ece6da' },
+  { id: 'animal',    zh: '學一種動物叫 5 秒',  en: 'Animal impression (5s)',     shortZh: '學動物',   shortEn: 'Animal',       color: '#b84b39' },
+  { id: 'squat',     zh: '原地深蹲 5 下',      en: 'Do 5 quick squats',          shortZh: '深蹲 5',   shortEn: '5 squats',     color: '#dfd7c8' },
+  { id: 'intro',     zh: '用誇張語氣自我介紹', en: 'Dramatic movie-trailer intro', shortZh: '誇張介紹', shortEn: 'Intro',      color: '#8e5a44' },
+  { id: 'pick',      zh: '指定下一位開場者',   en: 'Pick who starts next',       shortZh: '指定下家', shortEn: 'Pick next',    color: '#efe9df' },
+  { id: 'bonus',     zh: '再來一口／加碼一輪', en: 'Bonus sip + start next',     shortZh: '加碼',     shortEn: 'Bonus',        color: '#4c4640' }
+];
+
+const DEFAULT_SETTINGS = {
+  schemaVersion: SCHEMA_VERSION,
+  category: 'mixed',
+  pace: 'normal',
+  muted: false,
+  vibrate: true,
+  customOnly: false,
+  customRaw: ''
+};
+
+function clamp(v, min, max) {
+  return Math.max(min, Math.min(max, v));
+}
+
+function parseCustomPrompts(raw) {
+  if (typeof raw !== 'string') return [];
+  const seen = new Set();
+  const list = [];
+  for (const line of raw.split(/\r?\n/)) {
+    const text = line.trim().replace(/\s+/g, ' ').slice(0, 80);
+    if (!text) continue;
+    const key = text.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    list.push({ id: 'c' + String(list.length + 1).padStart(3, '0'), cat: 'custom', zh: text, en: text, custom: true });
+    if (list.length >= 200) break;
+  }
+  return list;
+}
+
+function buildPool(builtins, customPrompts, category, customOnly) {
+  if (customOnly && customPrompts.length > 0) return customPrompts.slice();
+  if (category === 'mixed') return builtins.concat(customPrompts);
+  const filtered = builtins.filter(item => item.cat === category);
+  if (filtered.length > 0) return filtered;
+  return builtins.concat(customPrompts);
+}
+
+function shuffleArray(items, rng = Math.random) {
+  const arr = items.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = tmp;
+  }
+  return arr;
+}
+
+function createShuffleBag(items, lastId = null, rng = Math.random) {
+  const queue = shuffleArray(items, rng);
+  if (queue.length > 1 && lastId && queue[0].id === lastId) {
+    const swapIdx = 1 + Math.floor(rng() * (queue.length - 1));
+    const tmp = queue[0];
+    queue[0] = queue[swapIdx];
+    queue[swapIdx] = tmp;
+  }
+  return queue;
+}
+
+function drawFromBag(state, pool, rng = Math.random) {
+  if (!Array.isArray(pool) || pool.length === 0) return null;
+  if (!Array.isArray(state.queue) || state.queue.length === 0) {
+    state.queue = createShuffleBag(pool, state.lastId, rng);
+  }
+  const item = state.queue.shift();
+  state.lastId = item.id;
+  return item;
+}
+
+function pickRandomDurationMs(paceId, rng = Math.random) {
+  const preset = PACE_PRESETS[paceId] || PACE_PRESETS.normal;
+  const sec = preset.minSec + rng() * (preset.maxSec - preset.minSec);
+  return Math.round(sec * 1000);
+}
+
+function getHeartbeatState(elapsedMs, durationMs) {
+  const safeDur = Math.max(1000, durationMs);
+  const progress = clamp(elapsedMs / safeDur, 0, 1);
+  // Smooth non-linear acceleration: calm -> tense -> frantic
+  const eased = Math.pow(progress, 1.85);
+  const intervalMs = Math.round(980 - eased * 685); // ~980ms down to ~295ms
+  const gain = 0.24 + eased * 0.42;
+  const visualIntensity = clamp(0.14 + Math.pow(progress, 1.5) * 0.86, 0, 1);
+  const stage = progress >= 0.85 ? 'critical' : progress >= 0.55 ? 'tense' : 'calm';
+  return { progress, intervalMs, gain, visualIntensity, stage };
+}
+
+function jitterInterval(baseMs, rng = Math.random) {
+  // Subtle +/- 6% jitter so players cannot count exact beats to reverse-engineer the fuse.
+  const factor = 0.94 + rng() * 0.12;
+  return Math.max(240, Math.round(baseMs * factor));
+}
+
+function computeWheelSpin(currentDeg, totalSegments, rng = Math.random) {
+  const n = Math.max(1, totalSegments);
+  const segAngle = 360 / n;
+  const targetIndex = Math.floor(rng() * n);
+  // Segment i center sits at i * segAngle + segAngle / 2 clockwise from top pointer (0 deg).
+  // To align segment center under top pointer (0 deg), wheel rotation mod 360 must equal:
+  const targetMod = (360 - (targetIndex * segAngle + segAngle * (0.22 + rng() * 0.56))) % 360;
+  const currentMod = ((currentDeg % 360) + 360) % 360;
+  let delta = targetMod - currentMod;
+  if (delta < 0) delta += 360;
+  const extraTurns = 4 + Math.floor(rng() * 3); // 4-6 full spins
+  const nextDeg = currentDeg + extraTurns * 360 + delta;
+  return { targetIndex, nextDeg };
+}
+
+function segmentUnderPointer(deg, totalSegments) {
+  const n = Math.max(1, totalSegments);
+  const segAngle = 360 / n;
+  const norm = ((360 - (((deg % 360) + 360) % 360)) % 360);
+  return Math.floor(norm / segAngle) % n;
+}
+
+function formatShareReport({ passes, elapsedSec, promptText, penaltyText, isZh, url = PUBLIC_URL }) {
+  const secStr = Number(elapsedSec).toFixed(1);
+  if (isZh) {
+    const lines = [
+      '【傳話炸彈 Hot Word】戰報',
+      `最後一題：${promptText}`,
+      `傳遞次數：${passes} 次`,
+      `實際引爆：${secStr} 秒`
+    ];
+    if (penaltyText) lines.push(`懲罰建議：${penaltyText}`);
+    lines.push(`一起來玩：${url}`);
+    return lines.join('\n');
+  }
+  const lines = [
+    '[Hot Word] Bomb Report',
+    `Final prompt: ${promptText}`,
+    `Passes: ${passes}`,
+    `Fuse time: ${secStr}s`
+  ];
+  if (penaltyText) lines.push(`Penalty: ${penaltyText}`);
+  lines.push(`Play: ${url}`);
+  return lines.join('\n');
+}
+
+function sanitizeSettings(raw) {
+  const base = { ...DEFAULT_SETTINGS };
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return base;
+  if (['mixed', 'icebreaker', 'foodie', 'workplace', 'pop'].includes(raw.category)) base.category = raw.category;
+  if (Object.hasOwn(PACE_PRESETS, raw.pace)) base.pace = raw.pace;
+  if (typeof raw.muted === 'boolean') base.muted = raw.muted;
+  if (typeof raw.vibrate === 'boolean') base.vibrate = raw.vibrate;
+  if (typeof raw.customOnly === 'boolean') base.customOnly = raw.customOnly;
+  if (typeof raw.customRaw === 'string') base.customRaw = raw.customRaw.slice(0, 16000);
+  return base;
+}
+
+function parseSettingsJson(text) {
+  try {
+    if (!text) return { ...DEFAULT_SETTINGS };
+    return sanitizeSettings(JSON.parse(text));
+  } catch {
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+
+function serializeSettings(settings) {
+  return JSON.stringify({ ...sanitizeSettings(settings), schemaVersion: SCHEMA_VERSION });
+}
+
+function safeLoadSettings(storage, key = STORAGE_KEY) {
+  try {
+    return parseSettingsJson(storage?.getItem(key));
+  } catch {
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+
+function safeSaveSettings(storage, settings, key = STORAGE_KEY) {
+  try {
+    storage?.setItem(key, serializeSettings(settings));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const HotWordEngine = {
+  SCHEMA_VERSION,
+  STORAGE_KEY,
+  PUBLIC_URL,
+  PACE_PRESETS,
+  PENALTIES,
+  DEFAULT_SETTINGS,
+  clamp,
+  parseCustomPrompts,
+  buildPool,
+  createShuffleBag,
+  drawFromBag,
+  pickRandomDurationMs,
+  getHeartbeatState,
+  jitterInterval,
+  computeWheelSpin,
+  segmentUnderPointer,
+  formatShareReport,
+  sanitizeSettings,
+  parseSettingsJson,
+  serializeSettings,
+  safeLoadSettings,
+  safeSaveSettings
+};
+
+if (typeof module !== 'undefined') {
+  module.exports = HotWordEngine;
+}
+</script>
+<script>
+'use strict';
+
+(() => {
+  const el = id => document.getElementById(id);
+  const langStorageKey = 'hot-word.language';
+  const languageSelect = el('language');
+  const dialog = document.querySelector('dialog');
+  const root = document.documentElement;
+
+  // Global error escape hatch
+  function showErrorFallback(err) {
+    const banner = el('errorBanner');
+    const msg = el('errorMessage');
+    if (!banner || !msg) return;
+    const isZh = getLang().startsWith('zh');
+    msg.textContent = (isZh ? '發生未預期的錯誤：' : 'Unexpected error: ') + String(err?.message || err || 'Unknown');
+    banner.hidden = false;
+  }
+  window.addEventListener('error', e => showErrorFallback(e.error || e.message));
+  window.addEventListener('unhandledrejection', e => showErrorFallback(e.reason));
+
+  // Settings & persistent state (direct storage calls allow archive key isolation)
+  let rawSavedSettings = null;
+  try { rawSavedSettings = localStorage.getItem(HotWordEngine.STORAGE_KEY); } catch {}
+  const settings = HotWordEngine.parseSettingsJson(rawSavedSettings);
+  let customPrompts = HotWordEngine.parseCustomPrompts(settings.customRaw);
+
+  // Runtime round state
+  const deckStates = new Map();
+  const state = {
+    phase: 'idle', // 'idle' | 'running' | 'paused' | 'exploded'
+    activeCategory: settings.category,
+    currentPrompt: null,
+    passes: 0,
+    durationMs: 0,
+    elapsedMs: 0,
+    lastTickTs: 0,
+    nextBeatAtMs: 0,
+    beatPulse: 0,
+    rafId: 0,
+    boomGuardUntil: 0,
+    wheelDeg: 0,
+    wheelSpinning: false,
+    drawnPenalty: null,
+    lastTickSeg: -1
+  };
+
+  window.isRoundActive = () => state.phase === 'running' || state.phase === 'paused';
+
+  // Language management (18 locales structure, rich zh-TW / en content)
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { choice ||= matchLanguage(localStorage.getItem(langStorageKey)); } catch {}
+
+  const getLang = () => choice || detectLanguage(navigator.languages, navigator.language);
+  const isZhUI = () => getLang().startsWith('zh');
+
+  function formatPromptText(promptObj) {
+    if (!promptObj) return '';
+    return isZhUI() ? promptObj.zh : promptObj.en;
+  }
+
+  function formatCategoryName(catId) {
+    const cat = PROMPT_CATEGORIES.find(c => c.id === catId) || PROMPT_CATEGORIES[0];
+    return isZhUI() ? cat.zh : cat.en;
+  }
+
+  function formatPenaltyFull(p) {
+    if (!p) return '—';
+    return isZhUI() ? p.zh : p.en;
+  }
+
+  function formatPenaltyShort(p) {
+    return isZhUI() ? p.shortZh : p.shortEn;
+  }
+
+  // Toast (non-shifting, ~1.8s auto-fade)
+  let toastTimer = 0;
+  function showToast(text) {
+    const node = el('toast');
+    if (!node) return;
+    node.textContent = text;
+    node.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { node.hidden = true; }, 1850);
+  }
+
+  // WebAudio Synthesizer (created ONLY on user interaction; zero silent keep-alive!)
+  let audioCtx = null;
+  function ensureAudio() {
+    if (settings.muted) return null;
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return null;
+    if (!audioCtx) {
+      try { audioCtx = new AudioCtor(); } catch { return null; }
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playLubDub(gainScale = 0.4) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    // Lub (stronger lower thump)
+    thump(ctx, now, 92, 42, 0.14, gainScale * 0.9);
+    // Dub (slightly higher secondary thump)
+    thump(ctx, now + 0.135, 78, 36, 0.12, gainScale * 0.62);
+  }
+
+  function thump(ctx, when, fStart, fEnd, dur, vol) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(fStart, when);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(24, fEnd), when + dur);
+    gain.gain.setValueAtTime(0.0001, when);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.002, Math.min(0.85, vol)), when + 0.018);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + dur + 0.04);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(when);
+    osc.stop(when + dur + 0.06);
+  }
+
+  function playPassChime() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(480, now);
+    osc.frequency.exponentialRampToValueAtTime(720, now + 0.07);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.16, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.14);
+  }
+
+  function playTick() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(980, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.055, now + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.035);
+  }
+
+  function playBoom() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // Deep sub-bass drop
+    thump(ctx, now, 130, 26, 0.72, 0.85);
+
+    // Filtered noise burst for crisp explosion punch
+    const bufLen = Math.floor(ctx.sampleRate * 0.65);
+    const buffer = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufLen, 1.8);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1400, now);
+    filter.frequency.exponentialRampToValueAtTime(140, now + 0.58);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.55, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.62);
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start(now);
+    noise.stop(now + 0.65);
+  }
+
+  function vibrate(pattern) {
+    if (!settings.vibrate || settings.muted) return;
+    try { navigator.vibrate?.(pattern); } catch {}
+  }
+
+  // Persist helper
+  function persistSettings() {
+    try { localStorage.setItem(HotWordEngine.STORAGE_KEY, HotWordEngine.serializeSettings(settings)); } catch {}
+  }
+
+  // Version & language UI init
+  el('version').textContent = RELEASE + ' · Beta';
+  languageSelect.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) {
+    languageSelect.add(new Option(text.name, code));
+  }
+
+  function renderCategories() {
+    const container = el('categoryList');
+    container.textContent = '';
+    const customOnlyActive = settings.customOnly && customPrompts.length > 0;
+    for (const cat of PROMPT_CATEGORIES) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cat-chip' + (settings.category === cat.id && !customOnlyActive ? ' is-active' : '');
+      const labelSpan = document.createElement('span');
+      labelSpan.textContent = isZhUI() ? cat.zh : cat.en;
+      btn.appendChild(labelSpan);
+
+      let count = 0;
+      if (cat.id === 'mixed') count = BUILTIN_PROMPTS.length + customPrompts.length;
+      else count = BUILTIN_PROMPTS.filter(p => p.cat === cat.id).length;
+
+      const badge = document.createElement('small');
+      badge.className = 'chip-badge';
+      badge.textContent = String(count);
+      btn.appendChild(badge);
+
+      btn.disabled = customOnlyActive;
+      btn.onclick = () => {
+        settings.category = cat.id;
+        settings.customOnly = false;
+        el('customOnlyToggle').checked = false;
+        persistSettings();
+        renderCategories();
+      };
+      container.appendChild(btn);
+    }
+    if (customOnlyActive) {
+      const note = document.createElement('span');
+      note.className = 'status-pill';
+      note.textContent = (isZhUI() ? '只用自訂題目 ' : 'Custom only ') + '(' + customPrompts.length + ')';
+      container.appendChild(note);
+    }
+  }
+
+  function renderPace() {
+    for (const btn of document.querySelectorAll('#paceControl .seg-btn')) {
+      btn.classList.toggle('is-active', btn.dataset.pace === settings.pace);
+    }
+  }
+
+  function renderMute() {
+    const t = messages[getLang()];
+    const btn = el('muteBtn');
+    btn.setAttribute('aria-pressed', String(settings.muted));
+    btn.setAttribute('aria-label', settings.muted ? t.unmuteLabel : t.muteLabel);
+  }
+
+  function buildWheelSvg() {
+    const svg = el('wheelSvg');
+    svg.textContent = '';
+    const ns = 'http://www.w3.org/2000/svg';
+    const items = HotWordEngine.PENALTIES;
+    const n = items.length;
+    const cx = 120, cy = 120, r = 114;
+    const segAngle = 360 / n;
+
+    for (let i = 0; i < n; i++) {
+      const a0 = ((i * segAngle) - 90) * Math.PI / 180;
+      const a1 = (((i + 1) * segAngle) - 90) * Math.PI / 180;
+      const x0 = cx + r * Math.cos(a0);
+      const y0 = cy + r * Math.sin(a0);
+      const x1 = cx + r * Math.cos(a1);
+      const y1 = cy + r * Math.sin(a1);
+      const large = segAngle > 180 ? 1 : 0;
+
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', `M ${cx} ${cy} L ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`);
+      path.setAttribute('fill', items[i].color);
+      path.setAttribute('stroke', '#fffdf8');
+      path.setAttribute('stroke-width', '2');
+      svg.appendChild(path);
+
+      const midDeg = i * segAngle + segAngle / 2;
+      const isDark = ['#c93b2b', '#345747', '#b84b39', '#8e5a44', '#4c4640', '#d97a4a'].includes(items[i].color);
+      const label = document.createElementNS(ns, 'text');
+      label.setAttribute('x', String(cx));
+      label.setAttribute('y', String(cy - 76));
+      label.setAttribute('text-anchor', 'middle');
+      label.setAttribute('dominant-baseline', 'middle');
+      label.setAttribute('fill', isDark ? '#fffdf8' : '#23201e');
+      label.setAttribute('font-size', isZhUI() ? '11.5' : '10.2');
+      label.setAttribute('font-weight', '700');
+      label.setAttribute('transform', `rotate(${midDeg.toFixed(2)} ${cx} ${cy})`);
+      label.textContent = formatPenaltyShort(items[i]);
+      svg.appendChild(label);
+    }
+    svg.style.transform = `rotate(${state.wheelDeg.toFixed(2)}deg)`;
+  }
+
+  function updateCustomStatus(msgText = '') {
+    const node = el('customStatus');
+    if (msgText) {
+      node.textContent = msgText;
+      return;
+    }
+    node.textContent = customPrompts.length
+      ? (isZhUI() ? `已儲存 ${customPrompts.length} 題` : `${customPrompts.length} saved`)
+      : '';
+  }
+
+  function translate() {
+    const code = getLang();
+    const t = messages[code];
+    root.lang = code;
+    root.dir = code === 'ar' ? 'rtl' : 'ltr';
+    document.title = t.appName;
+    languageSelect.options[0].textContent = t.auto;
+    languageSelect.value = choice || 'auto';
+    for (const id of ['language', 'help', 'close']) {
+      el(id).setAttribute('aria-label', t[id]);
+    }
+    el('customInput').placeholder = isZhUI() ? '每行輸入一題，例如：你最怕的昆蟲' : 'One prompt per line, e.g. A food you refuse to share';
+    el('wheelCenterBtn').setAttribute('aria-label', t.spinBtn);
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (t[key] !== undefined) node.textContent = t[key];
+    }
+    renderMute();
+    renderCategories();
+    renderPace();
+    buildWheelSvg();
+    updateCustomStatus();
+    if (state.currentPrompt) {
+      el('promptText').textContent = formatPromptText(state.currentPrompt);
+      el('finalPrompt').textContent = formatPromptText(state.currentPrompt);
+      el('activeCatBadge').textContent = state.currentPrompt.custom
+        ? (isZhUI() ? '自訂題庫' : 'Custom')
+        : formatCategoryName(state.activeCategory);
+    }
+    if (state.drawnPenalty) {
+      el('penaltyOutput').textContent = formatPenaltyFull(state.drawnPenalty);
+    }
+  }
+
+  languageSelect.onchange = () => {
+    choice = matchLanguage(languageSelect.value);
+    try {
+      if (choice) localStorage.setItem(langStorageKey, choice);
+      else localStorage.removeItem(langStorageKey);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+  window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+  // Deck draw (no repeats until exhausted)
+  function drawPrompt() {
+    const customOnlyActive = settings.customOnly && customPrompts.length > 0;
+    const key = customOnlyActive ? 'custom-only' : `${settings.category}:${customPrompts.length}`;
+    if (!deckStates.has(key)) deckStates.set(key, { queue: [], lastId: null });
+    const pool = HotWordEngine.buildPool(BUILTIN_PROMPTS, customPrompts, settings.category, settings.customOnly);
+    return HotWordEngine.drawFromBag(deckStates.get(key), pool);
+  }
+
+  // View switching
+  function setPhase(phase) {
+    state.phase = phase;
+    document.body.dataset.phase = phase;
+    el('idleView').hidden = phase !== 'idle';
+    el('playView').hidden = !(phase === 'running' || phase === 'paused');
+    el('resultView').hidden = phase !== 'exploded';
+    el('pausedOverlay').hidden = phase !== 'paused';
+    if (phase === 'idle') {
+      root.style.setProperty('--tension', '0');
+      root.style.setProperty('--beat', '0');
+    }
+  }
+
+  function stopLoop() {
+    if (state.rafId) {
+      cancelAnimationFrame(state.rafId);
+      state.rafId = 0;
+    }
+  }
+
+  function frameLoop(now) {
+    if (state.phase !== 'running') {
+      state.rafId = 0;
+      return;
+    }
+    const dt = Math.min(250, Math.max(0, now - state.lastTickTs));
+    state.lastTickTs = now;
+    state.elapsedMs += dt;
+
+    if (state.elapsedMs >= state.durationMs) {
+      explodeRound();
+      return;
+    }
+
+    const hb = HotWordEngine.getHeartbeatState(state.elapsedMs, state.durationMs);
+    if (state.elapsedMs >= state.nextBeatAtMs) {
+      playLubDub(hb.gain);
+      state.beatPulse = 1;
+      if (hb.stage === 'critical') vibrate(32);
+      else if (hb.stage === 'tense') vibrate(18);
+      state.nextBeatAtMs = state.elapsedMs + HotWordEngine.jitterInterval(hb.intervalMs);
+    } else {
+      state.beatPulse = Math.max(0, state.beatPulse - dt / 240);
+    }
+
+    root.style.setProperty('--tension', hb.visualIntensity.toFixed(3));
+    root.style.setProperty('--beat', state.beatPulse.toFixed(3));
+    state.rafId = requestAnimationFrame(frameLoop);
+  }
+
+  function startRound() {
+    stopLoop();
+    ensureAudio(); // Unlock audio immediately on user gesture
+    state.activeCategory = settings.category;
+    state.currentPrompt = drawPrompt();
+    state.passes = 0;
+    state.durationMs = HotWordEngine.pickRandomDurationMs(settings.pace);
+    state.elapsedMs = 0;
+    state.beatPulse = 0.8;
+    state.nextBeatAtMs = 120; // Immediate opening lub-dub
+    state.drawnPenalty = null;
+    state.lastTickTs = performance.now();
+
+    el('activeCatBadge').textContent = (settings.customOnly && customPrompts.length > 0)
+      ? (isZhUI() ? '自訂題庫' : 'Custom')
+      : formatCategoryName(state.activeCategory);
+    el('promptText').textContent = formatPromptText(state.currentPrompt);
+    el('passCount').textContent = '0';
+    el('penaltyOutput').textContent = '—';
+    document.body.classList.remove('boom-shake');
+
+    setPhase('running');
+    state.rafId = requestAnimationFrame(frameLoop);
+  }
+
+  function passBomb() {
+    if (state.phase !== 'running') return;
+    ensureAudio();
+    state.passes += 1;
+    el('passCount').textContent = String(state.passes);
+    playPassChime();
+    vibrate(20);
+    // Keep same prompt OR advance? In classic Hot Word pass-the-bomb, one prompt stays for the whole table until someone explodes!
+    // Give subtle visual confirmation pulse on the card without changing the prompt or revealing time.
+    const card = document.querySelector('.prompt-card');
+    if (card) {
+      card.animate([
+        { transform: 'scale(0.96)' },
+        { transform: 'scale(1.015)' },
+        { transform: 'scale(1)' }
+      ], { duration: 150, easing: 'ease-out' });
+    }
+  }
+
+  function pauseRound() {
+    if (state.phase !== 'running') return;
+    stopLoop();
+    setPhase('paused');
+  }
+
+  function resumeRound() {
+    if (state.phase !== 'paused') return;
+    ensureAudio();
+    state.lastTickTs = performance.now();
+    setPhase('running');
+    state.rafId = requestAnimationFrame(frameLoop);
+  }
+
+  function endRoundToIdle() {
+    stopLoop();
+    setPhase('idle');
+  }
+
+  function explodeRound() {
+    stopLoop();
+    state.elapsedMs = state.durationMs;
+    state.boomGuardUntil = performance.now() + 360;
+    root.style.setProperty('--tension', '1');
+    root.style.setProperty('--beat', '1');
+    playBoom();
+    vibrate([120, 40, 220]);
+
+    el('finalPrompt').textContent = formatPromptText(state.currentPrompt);
+    el('finalPasses').textContent = String(state.passes);
+    el('finalTime').textContent = (state.durationMs / 1000).toFixed(1) + 's';
+    el('penaltyOutput').textContent = '—';
+    el('nextRoundBtn').disabled = true;
+
+    setPhase('exploded');
+    document.body.classList.remove('boom-shake');
+    void document.body.offsetWidth;
+    document.body.classList.add('boom-shake');
+
+    setTimeout(() => {
+      el('nextRoundBtn').disabled = false;
+    }, 360);
+  }
+
+  // Penalty Wheel Spin
+  function spinPenaltyWheel() {
+    if (state.wheelSpinning) return;
+    ensureAudio();
+    state.wheelSpinning = true;
+    const spinBtn = el('spinBtn');
+    const hubBtn = el('wheelCenterBtn');
+    spinBtn.disabled = true;
+    hubBtn.disabled = true;
+
+    const svg = el('wheelSvg');
+    const items = HotWordEngine.PENALTIES;
+    const startDeg = state.wheelDeg;
+    const { targetIndex, nextDeg } = HotWordEngine.computeWheelSpin(startDeg, items.length);
+    const totalDelta = nextDeg - startDeg;
+    const duration = 2200;
+    const startTs = performance.now();
+    state.lastTickSeg = HotWordEngine.segmentUnderPointer(startDeg, items.length);
+
+    function step(now) {
+      const t = Math.min(1, (now - startTs) / duration);
+      // Smooth cubic ease-out deceleration
+      const eased = 1 - Math.pow(1 - t, 3.2);
+      const deg = startDeg + totalDelta * eased;
+      state.wheelDeg = deg;
+      svg.style.transform = `rotate(${deg.toFixed(2)}deg)`;
+
+      const seg = HotWordEngine.segmentUnderPointer(deg, items.length);
+      if (seg !== state.lastTickSeg) {
+        state.lastTickSeg = seg;
+        playTick();
+        vibrate(8);
+      }
+
+      if (t < 1) {
+        requestAnimationFrame(step);
+      } else {
+        state.wheelSpinning = false;
+        spinBtn.disabled = false;
+        hubBtn.disabled = false;
+        state.drawnPenalty = items[targetIndex];
+        el('penaltyOutput').textContent = formatPenaltyFull(state.drawnPenalty);
+        vibrate(35);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  // Sharing (R053: result screen report + Help top link)
+  async function shareText(text, okLabel) {
+    if (navigator.share) {
+      try {
+        await navigator.share({ text });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(okLabel);
+      return;
+    } catch {}
+    // Fallback copy via temporary textarea
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch {}
+    ta.remove();
+    showToast(copied ? okLabel : text.slice(0, 60));
+  }
+
+  function shareReport() {
+    const report = HotWordEngine.formatShareReport({
+      passes: state.passes,
+      elapsedSec: state.durationMs / 1000,
+      promptText: formatPromptText(state.currentPrompt),
+      penaltyText: state.drawnPenalty ? formatPenaltyFull(state.drawnPenalty) : '',
+      isZh: isZhUI()
+    });
+    shareText(report, isZhUI() ? '已複製戰報！' : 'Report copied!');
+  }
+
+  function shareAppLink() {
+    const text = isZhUI()
+      ? `傳話炸彈 Hot Word — 聚會 1 秒開局，隱藏倒數心跳炸彈：${HotWordEngine.PUBLIC_URL}`
+      : `Hot Word — zero-setup pass-the-phone party bomb game: ${HotWordEngine.PUBLIC_URL}`;
+    shareText(text, isZhUI() ? '已複製遊戲連結！' : 'Link copied!');
+  }
+
+  // Wire controls
+  el('muteBtn').onclick = () => {
+    settings.muted = !settings.muted;
+    persistSettings();
+    renderMute();
+    if (!settings.muted) {
+      ensureAudio();
+      playPassChime();
+    }
+  };
+
+  el('help').onclick = () => {
+    el('customInput').value = settings.customRaw;
+    el('customOnlyToggle').checked = settings.customOnly;
+    el('vibrateToggle').checked = settings.vibrate;
+    updateCustomStatus();
+    dialog.showModal();
+  };
+
+  for (const btn of document.querySelectorAll('#paceControl .seg-btn')) {
+    btn.onclick = () => {
+      settings.pace = btn.dataset.pace;
+      persistSettings();
+      renderPace();
+    };
+  }
+
+  el('startBtn').onclick = startRound;
+  el('passBtn').onclick = passBomb;
+  el('pauseBtn').onclick = pauseRound;
+  el('resumeBtn').onclick = resumeRound;
+  el('endRoundBtn').onclick = endRoundToIdle;
+  el('nextRoundBtn').onclick = () => {
+    if (performance.now() < state.boomGuardUntil) return;
+    startRound();
+  };
+  el('spinBtn').onclick = spinPenaltyWheel;
+  el('wheelCenterBtn').onclick = spinPenaltyWheel;
+  el('shareResultBtn').onclick = shareReport;
+  el('shareAppBtn').onclick = shareAppLink;
+  el('backSetupBtn').onclick = endRoundToIdle;
+
+  el('testSoundBtn').onclick = () => {
+    if (settings.muted) {
+      settings.muted = false;
+      persistSettings();
+      renderMute();
+    }
+    ensureAudio();
+    playLubDub(0.55);
+  };
+
+  el('vibrateToggle').onchange = () => {
+    settings.vibrate = el('vibrateToggle').checked;
+    persistSettings();
+    if (settings.vibrate) vibrate(24);
+  };
+
+  el('customOnlyToggle').onchange = () => {
+    if (el('customOnlyToggle').checked && customPrompts.length === 0) {
+      el('customOnlyToggle').checked = false;
+      updateCustomStatus(isZhUI() ? '請先儲存至少 1 題自訂題目' : 'Save at least 1 custom prompt first');
+      return;
+    }
+    settings.customOnly = el('customOnlyToggle').checked;
+    persistSettings();
+    renderCategories();
+  };
+
+  el('saveCustomBtn').onclick = () => {
+    const raw = el('customInput').value;
+    settings.customRaw = raw;
+    customPrompts = HotWordEngine.parseCustomPrompts(raw);
+    if (customPrompts.length === 0) {
+      settings.customOnly = false;
+      el('customOnlyToggle').checked = false;
+    }
+    deckStates.clear();
+    persistSettings();
+    renderCategories();
+    updateCustomStatus(isZhUI() ? `已儲存 ${customPrompts.length} 題自訂題目` : `Saved ${customPrompts.length} custom prompts`);
+  };
+
+  el('customClearBtn').onclick = () => {
+    settings.customRaw = '';
+    settings.customOnly = false;
+    customPrompts = [];
+    el('customInput').value = '';
+    el('customOnlyToggle').checked = false;
+    deckStates.clear();
+    persistSettings();
+    renderCategories();
+    updateCustomStatus(isZhUI() ? '已清空自訂題目' : 'Custom prompts cleared');
+  };
+
+  el('reloadBtn').onclick = () => {
+    el('errorBanner').hidden = true;
+    endRoundToIdle();
+    translate();
+  };
+  el('resetDataBtn').onclick = () => {
+    try {
+      localStorage.removeItem(HotWordEngine.STORAGE_KEY);
+      localStorage.removeItem(langStorageKey);
+    } catch {}
+    Object.assign(settings, HotWordEngine.DEFAULT_SETTINGS);
+    customPrompts = [];
+    choice = undefined;
+    deckStates.clear();
+    el('errorBanner').hidden = true;
+    endRoundToIdle();
+    translate();
+    showToast(isZhUI() ? '已重設設定' : 'Settings reset');
+  };
+
+  // Auto-pause on background / screen lock so bombs never blow up unseen
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && state.phase === 'running') {
+      pauseRound();
+    }
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if (e.target instanceof Element && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    if (dialog.open) return;
+    if (e.key === '?' && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      el('help').click();
+    } else if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey) {
+      el('muteBtn').click();
+    } else if ((e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey) {
+      if (state.phase === 'running') pauseRound();
+      else if (state.phase === 'paused') resumeRound();
+    } else if ((e.key === ' ' || e.key === 'Enter') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (e.target instanceof Element && e.target.tagName === 'BUTTON') return;
+      if (state.phase === 'idle') {
+        e.preventDefault();
+        startRound();
+      } else if (state.phase === 'running') {
+        e.preventDefault();
+        passBomb();
+      } else if (state.phase === 'exploded' && performance.now() >= state.boomGuardUntil) {
+        e.preventDefault();
+        startRound();
+      }
+    }
+  });
+
+  // Initial render
+  translate();
+  setPhase('idle');
+})();
 </script>
 </body>
 </html>
