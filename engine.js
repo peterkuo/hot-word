@@ -57,7 +57,7 @@ function parseCustomPrompts(raw) {
 }
 
 function buildPool(builtins, customPrompts, category, customOnly) {
-  if (customOnly && customPrompts.length > 0) return customPrompts.slice();
+  if ((category === 'custom' || customOnly) && customPrompts.length > 0) return customPrompts.slice();
   if (category === 'mixed') return builtins.concat(customPrompts);
   const filtered = builtins.filter(item => item.cat === category);
   if (filtered.length > 0) return filtered;
@@ -169,12 +169,13 @@ function formatShareReport({ passes, elapsedSec, promptText, penaltyText, isZh, 
 function sanitizeSettings(raw) {
   const base = { ...DEFAULT_SETTINGS };
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return base;
-  if (['mixed', 'icebreaker', 'foodie', 'workplace', 'pop'].includes(raw.category)) base.category = raw.category;
+  if (['mixed', 'icebreaker', 'foodie', 'workplace', 'pop', 'custom'].includes(raw.category)) base.category = raw.category;
   if (Object.hasOwn(PACE_PRESETS, raw.pace)) base.pace = raw.pace;
   if (typeof raw.muted === 'boolean') base.muted = raw.muted;
   if (typeof raw.vibrate === 'boolean') base.vibrate = raw.vibrate;
   if (typeof raw.customOnly === 'boolean') base.customOnly = raw.customOnly;
   if (typeof raw.customRaw === 'string') base.customRaw = raw.customRaw.slice(0, 16000);
+  if (base.customOnly && base.category !== 'custom') base.category = 'custom';
   return base;
 }
 

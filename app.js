@@ -24,6 +24,10 @@
   try { rawSavedSettings = localStorage.getItem(HotWordEngine.STORAGE_KEY); } catch {}
   const settings = HotWordEngine.parseSettingsJson(rawSavedSettings);
   let customPrompts = HotWordEngine.parseCustomPrompts(settings.customRaw);
+  if (settings.category === 'custom' && customPrompts.length === 0) {
+    settings.category = 'mixed';
+    settings.customOnly = false;
+  }
 
   // Runtime round state
   const deckStates = new Map();
@@ -39,8 +43,12 @@
     beatPulse: 0,
     rafId: 0,
     boomGuardUntil: 0,
+    boomGuardTimer: 0,
+    autoSpinTimer: 0,
+    lastPassTs: 0,
     wheelDeg: 0,
     wheelSpinning: false,
+    penaltySpun: false,
     drawnPenalty: null,
     lastTickSeg: -1
   };
@@ -60,6 +68,7 @@
   }
 
   function formatCategoryName(catId) {
+    if (catId === 'custom') return messages[getLang()]?.customCategory || (isZhUI() ? '自訂題庫' : 'Custom');
     const cat = PROMPT_CATEGORIES.find(c => c.id === catId) || PROMPT_CATEGORIES[0];
     return isZhUI() ? cat.zh : cat.en;
   }
@@ -73,15 +82,51 @@
     return isZhUI() ? p.shortZh : p.shortEn;
   }
 
-  // Toast (non-shifting, ~1.8s auto-fade)
+  // Toast (Top Layer popover, non-shifting, optional Undo action)
   let toastTimer = 0;
-  function showToast(text) {
+  function hideToast() {
     const node = el('toast');
     if (!node) return;
-    node.textContent = text;
-    node.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { node.hidden = true; }, 1850);
+    try { if (node.matches(':popover-open')) node.hidePopover(); } catch {}
+    node.hidden = true;
+    node.classList.remove('has-action');
+    const actionBtn = el('toastAction');
+    if (actionBtn) {
+      actionBtn.hidden = true;
+      actionBtn.onclick = null;
+    }
+  }
+
+  function showToast(text, options = {}) {
+    const node = el('toast');
+    const textNode = el('toastText');
+    const actionBtn = el('toastAction');
+    if (!node || !textNode) return;
+    textNode.textContent = text;
+    const hasAction = Boolean(options.actionLabel && typeof options.onAction === 'function' && actionBtn);
+    node.classList.toggle('has-action', hasAction);
+    if (actionBtn) {
+      if (hasAction) {
+        actionBtn.textContent = options.actionLabel;
+        actionBtn.hidden = false;
+        actionBtn.onclick = () => {
+          hideToast();
+          options.onAction();
+        };
+      } else {
+        actionBtn.hidden = true;
+        actionBtn.onclick = null;
+      }
+    }
+    node.hidden = false;
+    try {
+      if (typeof node.showPopover === 'function' && !node.matches(':popover-open')) {
+        node.showPopover();
+      }
+    } catch {}
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, options.durationMs || (hasAction ? 5000 : 1850));
   }
 
   // WebAudio Synthesizer (created ONLY on user interaction; zero silent keep-alive!)
@@ -191,7 +236,7 @@
   }
 
   function vibrate(pattern) {
-    if (!settings.vibrate || settings.muted) return;
+    if (!settings.vibrate) return;
     try { navigator.vibrate?.(pattern); } catch {}
   }
 
@@ -210,11 +255,14 @@
   function renderCategories() {
     const container = el('categoryList');
     container.textContent = '';
-    const customOnlyActive = settings.customOnly && customPrompts.length > 0;
+    if (settings.category === 'custom' && customPrompts.length === 0) {
+      settings.category = 'mixed';
+      settings.customOnly = false;
+    }
     for (const cat of PROMPT_CATEGORIES) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'cat-chip' + (settings.category === cat.id && !customOnlyActive ? ' is-active' : '');
+      btn.className = 'cat-chip' + (settings.category === cat.id ? ' is-active' : '');
       const labelSpan = document.createElement('span');
       labelSpan.textContent = isZhUI() ? cat.zh : cat.en;
       btn.appendChild(labelSpan);
@@ -228,21 +276,34 @@
       badge.textContent = String(count);
       btn.appendChild(badge);
 
-      btn.disabled = customOnlyActive;
       btn.onclick = () => {
         settings.category = cat.id;
         settings.customOnly = false;
-        el('customOnlyToggle').checked = false;
         persistSettings();
         renderCategories();
       };
       container.appendChild(btn);
     }
-    if (customOnlyActive) {
-      const note = document.createElement('span');
-      note.className = 'status-pill';
-      note.textContent = (isZhUI() ? '只用自訂題目 ' : 'Custom only ') + '(' + customPrompts.length + ')';
-      container.appendChild(note);
+    if (customPrompts.length > 0) {
+      const customBtn = document.createElement('button');
+      customBtn.type = 'button';
+      customBtn.className = 'cat-chip' + (settings.category === 'custom' ? ' is-active' : '');
+      const labelSpan = document.createElement('span');
+      labelSpan.textContent = formatCategoryName('custom');
+      customBtn.appendChild(labelSpan);
+
+      const badge = document.createElement('small');
+      badge.className = 'chip-badge';
+      badge.textContent = String(customPrompts.length);
+      customBtn.appendChild(badge);
+
+      customBtn.onclick = () => {
+        settings.category = 'custom';
+        settings.customOnly = true;
+        persistSettings();
+        renderCategories();
+      };
+      container.appendChild(customBtn);
     }
   }
 
@@ -301,10 +362,20 @@
     svg.style.transform = `rotate(${state.wheelDeg.toFixed(2)}deg)`;
   }
 
-  function updateCustomStatus(msgText = '') {
+  function updateCustomStatus(msgText = '', isWarn = false) {
     const node = el('customStatus');
+    const saveBtn = el('saveCustomBtn');
+    const isDirty = el('customInput').value !== settings.customRaw;
+    if (saveBtn) saveBtn.classList.toggle('is-dirty', isDirty);
+    if (!node) return;
+    node.classList.toggle('is-warn', Boolean(isWarn));
     if (msgText) {
       node.textContent = msgText;
+      return;
+    }
+    if (isDirty) {
+      node.classList.add('is-warn');
+      node.textContent = isZhUI() ? '有未儲存變更' : 'Unsaved changes';
       return;
     }
     node.textContent = customPrompts.length
@@ -338,7 +409,7 @@
       el('promptText').textContent = formatPromptText(state.currentPrompt);
       el('finalPrompt').textContent = formatPromptText(state.currentPrompt);
       el('activeCatBadge').textContent = state.currentPrompt.custom
-        ? (isZhUI() ? '自訂題庫' : 'Custom')
+        ? formatCategoryName('custom')
         : formatCategoryName(state.activeCategory);
     }
     if (state.drawnPenalty) {
@@ -363,11 +434,23 @@
 
   // Deck draw (no repeats until exhausted)
   function drawPrompt() {
-    const customOnlyActive = settings.customOnly && customPrompts.length > 0;
-    const key = customOnlyActive ? 'custom-only' : `${settings.category}:${customPrompts.length}`;
+    const useCustomOnly = settings.category === 'custom' && customPrompts.length > 0;
+    const key = useCustomOnly ? 'custom-only' : `${settings.category}:${customPrompts.length}`;
     if (!deckStates.has(key)) deckStates.set(key, { queue: [], lastId: null });
-    const pool = HotWordEngine.buildPool(BUILTIN_PROMPTS, customPrompts, settings.category, settings.customOnly);
+    const pool = HotWordEngine.buildPool(BUILTIN_PROMPTS, customPrompts, settings.category, useCustomOnly);
     return HotWordEngine.drawFromBag(deckStates.get(key), pool);
+  }
+
+  function setWheelUiState(mode) {
+    const actions = el('resultActions');
+    if (actions) actions.dataset.wheelState = mode;
+  }
+
+  function clearRoundTimers() {
+    clearTimeout(state.boomGuardTimer);
+    clearTimeout(state.autoSpinTimer);
+    state.boomGuardTimer = 0;
+    state.autoSpinTimer = 0;
   }
 
   // View switching
@@ -423,6 +506,7 @@
 
   function startRound() {
     stopLoop();
+    clearRoundTimers();
     ensureAudio(); // Unlock audio immediately on user gesture
     state.activeCategory = settings.category;
     state.currentPrompt = drawPrompt();
@@ -432,14 +516,20 @@
     state.beatPulse = 0.8;
     state.nextBeatAtMs = 120; // Immediate opening lub-dub
     state.drawnPenalty = null;
+    state.penaltySpun = false;
+    state.wheelSpinning = false;
+    state.lastPassTs = 0;
     state.lastTickTs = performance.now();
 
-    el('activeCatBadge').textContent = (settings.customOnly && customPrompts.length > 0)
-      ? (isZhUI() ? '自訂題庫' : 'Custom')
+    el('activeCatBadge').textContent = state.currentPrompt?.custom
+      ? formatCategoryName('custom')
       : formatCategoryName(state.activeCategory);
     el('promptText').textContent = formatPromptText(state.currentPrompt);
     el('passCount').textContent = '0';
     el('penaltyOutput').textContent = '—';
+    el('spinBtn').disabled = false;
+    el('wheelCenterBtn').disabled = false;
+    setWheelUiState('idle');
     document.body.classList.remove('boom-shake');
 
     setPhase('running');
@@ -448,6 +538,9 @@
 
   function passBomb() {
     if (state.phase !== 'running') return;
+    const now = performance.now();
+    if (now - state.lastPassTs < 150) return;
+    state.lastPassTs = now;
     ensureAudio();
     state.passes += 1;
     el('passCount').textContent = String(state.passes);
@@ -463,6 +556,17 @@
         { transform: 'scale(1)' }
       ], { duration: 150, easing: 'ease-out' });
     }
+  }
+
+  function skipPromptInRound() {
+    if (state.phase !== 'paused') return;
+    state.currentPrompt = drawPrompt();
+    el('promptText').textContent = formatPromptText(state.currentPrompt);
+    el('activeCatBadge').textContent = state.currentPrompt?.custom
+      ? formatCategoryName('custom')
+      : formatCategoryName(state.activeCategory);
+    resumeRound();
+    showToast(isZhUI() ? '已換下一題！' : 'Switched to a new prompt!');
   }
 
   function pauseRound() {
@@ -481,13 +585,18 @@
 
   function endRoundToIdle() {
     stopLoop();
+    clearRoundTimers();
+    state.wheelSpinning = false;
     setPhase('idle');
   }
 
   function explodeRound() {
     stopLoop();
+    clearRoundTimers();
     state.elapsedMs = state.durationMs;
     state.boomGuardUntil = performance.now() + 360;
+    state.penaltySpun = false;
+    state.drawnPenalty = null;
     root.style.setProperty('--tension', '1');
     root.style.setProperty('--beat', '1');
     playBoom();
@@ -498,22 +607,35 @@
     el('finalTime').textContent = (state.durationMs / 1000).toFixed(1) + 's';
     el('penaltyOutput').textContent = '—';
     el('nextRoundBtn').disabled = true;
+    el('spinBtn').disabled = false;
+    el('wheelCenterBtn').disabled = false;
+    setWheelUiState('idle');
 
     setPhase('exploded');
     document.body.classList.remove('boom-shake');
     void document.body.offsetWidth;
     document.body.classList.add('boom-shake');
 
-    setTimeout(() => {
+    state.boomGuardTimer = setTimeout(() => {
       el('nextRoundBtn').disabled = false;
     }, 360);
+
+    // Automatically spin the penalty wheel right after the boom shake settles.
+    state.autoSpinTimer = setTimeout(() => {
+      if (state.phase === 'exploded' && !state.wheelSpinning && !state.penaltySpun) {
+        spinPenaltyWheel();
+      }
+    }, 480);
   }
 
   // Penalty Wheel Spin
   function spinPenaltyWheel() {
-    if (state.wheelSpinning) return;
+    if (state.wheelSpinning || state.phase !== 'exploded') return;
+    clearTimeout(state.autoSpinTimer);
+    state.autoSpinTimer = 0;
     ensureAudio();
     state.wheelSpinning = true;
+    setWheelUiState('spinning');
     const spinBtn = el('spinBtn');
     const hubBtn = el('wheelCenterBtn');
     spinBtn.disabled = true;
@@ -529,6 +651,12 @@
     state.lastTickSeg = HotWordEngine.segmentUnderPointer(startDeg, items.length);
 
     function step(now) {
+      if (state.phase !== 'exploded') {
+        state.wheelSpinning = false;
+        spinBtn.disabled = false;
+        hubBtn.disabled = false;
+        return;
+      }
       const t = Math.min(1, (now - startTs) / duration);
       // Smooth cubic ease-out deceleration
       const eased = 1 - Math.pow(1 - t, 3.2);
@@ -547,10 +675,12 @@
         requestAnimationFrame(step);
       } else {
         state.wheelSpinning = false;
+        state.penaltySpun = true;
         spinBtn.disabled = false;
         hubBtn.disabled = false;
         state.drawnPenalty = items[targetIndex];
         el('penaltyOutput').textContent = formatPenaltyFull(state.drawnPenalty);
+        setWheelUiState('done');
         vibrate(35);
       }
     }
@@ -612,11 +742,11 @@
       ensureAudio();
       playPassChime();
     }
+    el('muteBtn').blur();
   };
 
   el('help').onclick = () => {
     el('customInput').value = settings.customRaw;
-    el('customOnlyToggle').checked = settings.customOnly;
     el('vibrateToggle').checked = settings.vibrate;
     updateCustomStatus();
     dialog.showModal();
@@ -634,6 +764,7 @@
   el('passBtn').onclick = passBomb;
   el('pauseBtn').onclick = pauseRound;
   el('resumeBtn').onclick = resumeRound;
+  el('skipPromptBtn').onclick = skipPromptInRound;
   el('endRoundBtn').onclick = endRoundToIdle;
   el('nextRoundBtn').onclick = () => {
     if (performance.now() < state.boomGuardUntil) return;
@@ -661,42 +792,73 @@
     if (settings.vibrate) vibrate(24);
   };
 
-  el('customOnlyToggle').onchange = () => {
-    if (el('customOnlyToggle').checked && customPrompts.length === 0) {
-      el('customOnlyToggle').checked = false;
-      updateCustomStatus(isZhUI() ? '請先儲存至少 1 題自訂題目' : 'Save at least 1 custom prompt first');
-      return;
-    }
-    settings.customOnly = el('customOnlyToggle').checked;
-    persistSettings();
-    renderCategories();
-  };
-
-  el('saveCustomBtn').onclick = () => {
+  function saveCustomPromptsFromInput(autoSaved = false) {
     const raw = el('customInput').value;
     settings.customRaw = raw;
     customPrompts = HotWordEngine.parseCustomPrompts(raw);
-    if (customPrompts.length === 0) {
+    if (customPrompts.length === 0 && settings.category === 'custom') {
+      settings.category = 'mixed';
       settings.customOnly = false;
-      el('customOnlyToggle').checked = false;
     }
     deckStates.clear();
     persistSettings();
     renderCategories();
-    updateCustomStatus(isZhUI() ? `已儲存 ${customPrompts.length} 題自訂題目` : `Saved ${customPrompts.length} custom prompts`);
+    const msg = isZhUI()
+      ? (autoSaved ? `已自動儲存 ${customPrompts.length} 題自訂題目` : `已儲存 ${customPrompts.length} 題自訂題目`)
+      : (autoSaved ? `Auto-saved ${customPrompts.length} custom prompts` : `Saved ${customPrompts.length} custom prompts`);
+    updateCustomStatus(msg);
+    if (autoSaved) showToast(msg);
+  }
+
+  el('customInput').addEventListener('input', () => {
+    updateCustomStatus();
+  });
+
+  el('saveCustomBtn').onclick = () => {
+    saveCustomPromptsFromInput(false);
   };
 
   el('customClearBtn').onclick = () => {
+    const prevRaw = settings.customRaw;
+    const prevCategory = settings.category;
+    const prevHadContent = prevRaw.trim().length > 0 || el('customInput').value.trim().length > 0;
+    const draftRaw = el('customInput').value;
     settings.customRaw = '';
     settings.customOnly = false;
+    if (settings.category === 'custom') settings.category = 'mixed';
     customPrompts = [];
     el('customInput').value = '';
-    el('customOnlyToggle').checked = false;
     deckStates.clear();
     persistSettings();
     renderCategories();
-    updateCustomStatus(isZhUI() ? '已清空自訂題目' : 'Custom prompts cleared');
+    const clearedMsg = isZhUI() ? '已清空自訂題目' : 'Custom prompts cleared';
+    updateCustomStatus(clearedMsg);
+    if (prevHadContent) {
+      showToast(clearedMsg, {
+        actionLabel: messages[getLang()]?.undoLabel || (isZhUI() ? '復原' : 'Undo'),
+        onAction: () => {
+          settings.customRaw = prevRaw || draftRaw;
+          customPrompts = HotWordEngine.parseCustomPrompts(settings.customRaw);
+          if (prevCategory === 'custom' && customPrompts.length > 0) {
+            settings.category = 'custom';
+            settings.customOnly = true;
+          }
+          el('customInput').value = settings.customRaw;
+          deckStates.clear();
+          persistSettings();
+          renderCategories();
+          updateCustomStatus(isZhUI() ? `已復原 ${customPrompts.length} 題` : `Restored ${customPrompts.length} prompts`);
+        }
+      });
+    }
   };
+
+  dialog.addEventListener('close', () => {
+    const draft = el('customInput').value;
+    if (draft !== settings.customRaw && draft.trim().length > 0) {
+      saveCustomPromptsFromInput(true);
+    }
+  });
 
   el('reloadBtn').onclick = () => {
     el('errorBanner').hidden = true;
@@ -738,16 +900,28 @@
       if (state.phase === 'running') pauseRound();
       else if (state.phase === 'paused') resumeRound();
     } else if ((e.key === ' ' || e.key === 'Enter') && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      if (e.target instanceof Element && e.target.tagName === 'BUTTON') return;
-      if (state.phase === 'idle') {
-        e.preventDefault();
-        startRound();
-      } else if (state.phase === 'running') {
+      const targetBtn = e.target instanceof Element ? e.target.closest('button') : null;
+      if (state.phase === 'running') {
+        if (targetBtn && ['muteBtn', 'pauseBtn', 'help'].includes(targetBtn.id)) {
+          targetBtn.blur();
+        } else if (targetBtn && targetBtn.id !== 'passBtn') {
+          return;
+        }
         e.preventDefault();
         passBomb();
-      } else if (state.phase === 'exploded' && performance.now() >= state.boomGuardUntil) {
+      } else if (targetBtn) {
+        return;
+      } else if (state.phase === 'idle') {
         e.preventDefault();
         startRound();
+      } else if (state.phase === 'exploded') {
+        if (!state.penaltySpun && !state.wheelSpinning) {
+          e.preventDefault();
+          spinPenaltyWheel();
+        } else if (state.penaltySpun && performance.now() >= state.boomGuardUntil) {
+          e.preventDefault();
+          startRound();
+        }
       }
     }
   });

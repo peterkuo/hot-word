@@ -2,7 +2,7 @@
 
 ## 目標與使用情境
 
-- 產品：《傳話炸彈 Hot Word》(`v001 · Beta`)，面對面聚會「傳手機接力」零設定派對炸彈遊戲。
+- 產品：《傳話炸彈 Hot Word》(`v002 · Beta`)，面對面聚會「傳手機接力」零設定派對炸彈遊戲。
 - 主要裝置：行動裝置直握單手優先（iPhone / Android），並完整支援 iPad 與桌機滑鼠／鍵盤操作（`Space`/`Enter` 開始與傳遞、`M` 靜音、`P` 暫停、`?` 說明、`Ctrl/⌘+S` 下載離線檔）。
 - 核心張力：隨機隱藏倒數（快 `10–22s`、中 `18–45s`、慢 `30–60s`），不顯示剩餘秒數與進度條；WebAudio 低音心跳「咚—咚—」隨剩餘比例非線性加速並加入 ±6% 微抖動，搭配螢幕脈衝紅光。
 - 題庫：內建 120 題中英雙語精選題庫（日常破冰、吃貨夜市、職場辛辣、動漫流行各 30 題），採不重複洗牌袋（shuffle bag），支援於「？」貼入自訂題目（僅存本機）。
@@ -10,9 +10,14 @@
 
 ## 施工前查核與適用條件
 
-- 查核日期：2026-12-25。
-- 規範依據：`webapp-kit` 最新 `AGENTS.md`、`design.md`、`languages.md`、`legal.md`、`publishing.md`、`docs/TASTE.md`。
-- 公開標記：`v001 · Beta`（`version.js` 保持 `const RELEASE = 'v001';`，頁首顯示 `v001 · Beta` 與純文字不可點擊 `by TaiOne`）。
+- 查核日期：2026-12-26（v002 評審團 Top 3 與關鍵 Bug 修繕）。
+- 規範依據：`webapp-kit` 最新 `AGENTS.md`、`design.md`、`languages.md`、`legal.md`、`publishing.md`、`docs/TASTE.md`，以及 `R098`（Top Layer Toast）、`R099`（破壞性操作 Undo）、`R100`（手機首屏與 44px 熱區）。
+- 公開標記：`v002 · Beta`（`version.js` 為 `const RELEASE = 'v002';`，頁首顯示 `v002 · Beta` 與純文字不可點擊 `by TaiOne`）。
+- 本次 v002 修繕摘要（依 `docs/REVIEW.md`）：
+  1. **結算頁主軸與防誤觸（Top 1）**：爆炸後 480ms 自動啟動懲罰轉盤；底部主操作列採固定雙主鈕，未出結果前主視覺焦點給「轉懲罰輪盤」且「再來一輪」受 360ms 防誤觸鎖定，懲罰落地後主視覺焦點轉給「再來一輪」並高亮「分享戰報」；手機轉盤縮至 `min(54vw, 192px)` 並精簡間距確保一屏免捲動。
+  2. **解除靜音誤殺震動、首頁分類鎖死與鍵盤劫持（Top 2 & 關鍵 Bug）**：`vibrate()` 改為獨立受 `settings.vibrate` 控制；移除會鎖死首頁按鈕的「只用自訂」開關，改為有存自訂題時於首頁動態顯示可自由點選／切回的「自訂題庫 (N)」chip（舊存檔 `customOnly` 自動無痛遷移）；自訂題庫輸入框偵測未儲存變更、關閉「？」時自動儲存草稿，清空自訂支援 R099 5 秒 Top Layer Toast Undo；點擊 `#muteBtn` 後主動 `blur()`，遊戲中按 `Space`/`Enter` 不再被輔助鈕劫持，並為 `passBomb()` 加入 150ms 防誤觸連點節流。
+  3. **頂欄極簡與暫停換題（Top 3）**：將低頻 `#language` 下拉選單從 `.topbar` 收進「？」偏好設定區；在 `#pausedOverlay` 補上「換一題」救場按鈕（補齊 18 語系 `skipPromptBtn`、`customCategory`、`undoLabel`）；`#toast` 升級 `popover="manual"`（R098）。
+- 測試結果（v002）：`node --test tools/verify.mjs` 19/19 PASS、`stability-lint hot-word` 0 error / 0 warn、`stability-smoke hot-word` 5/5 gates PASS。
 - R020 無聲音訊防休眠：嚴格遵守；WebAudio 僅在首次使用者互動後建立，僅於遊戲進行中播放離散心跳音，無任何持續無聲訊號。
 - R053 分享按鈕歸類：互動／成果型聚會遊戲 → 結算畫面提供「分享戰報」，並於「？」頂端提供「分享遊戲連結」。
 - R042 作者署名與清單連結：頂部同列純文字 `by TaiOne`；「？」頁尾附 `https://peterkuo.github.io/webApps/` 原生連結（`offline.html` 轉為純文字網址以維持單檔無 `href=` 契約）。

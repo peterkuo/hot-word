@@ -48,7 +48,6 @@
             <line x1="16" y1="9" x2="22" y2="15"></line>
           </svg>
         </button>
-        <select id="language" aria-label="Language"></select>
         <button id="help" class="icon-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -120,6 +119,7 @@
           <h2 data-text="pausedTitle">Paused</h2>
           <div class="paused-actions">
             <button id="resumeBtn" class="primary-btn" type="button" data-text="resumeBtn">Resume</button>
+            <button id="skipPromptBtn" class="secondary-btn" type="button" data-text="skipPromptBtn">Skip prompt</button>
             <button id="endRoundBtn" class="secondary-btn" type="button" data-text="endRoundBtn">End round</button>
           </div>
         </div>
@@ -177,10 +177,12 @@
         </div>
       </div>
 
-      <div class="result-actions">
-        <button id="nextRoundBtn" class="primary-cta" type="button" data-text="nextRound">Next round</button>
+      <div id="resultActions" class="result-actions" data-wheel-state="idle">
+        <div class="result-primary-row">
+          <button id="spinBtn" class="result-main-btn" type="button" data-text="spinBtn">Spin penalty</button>
+          <button id="nextRoundBtn" class="result-main-btn" type="button" data-text="nextRound">Next round</button>
+        </div>
         <div class="secondary-row">
-          <button id="spinBtn" class="secondary-btn" type="button" data-text="spinBtn">Spin penalty</button>
           <button id="shareResultBtn" class="secondary-btn" type="button" data-text="shareResult">Share report</button>
           <button id="backSetupBtn" class="secondary-btn" type="button" data-text="backSetup">Categories</button>
         </div>
@@ -188,7 +190,10 @@
     </section>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button id="toastAction" class="toast-action" type="button" hidden></button>
+  </div>
 
   <dialog aria-labelledby="guide">
     <form method="dialog" class="dialog-head">
@@ -219,11 +224,14 @@
       <button id="testSoundBtn" class="secondary-btn" type="button" data-text="testSound">Test heartbeat</button>
       <label class="check-row"><input id="vibrateToggle" type="checkbox" checked> <span data-text="vibrateLabel">Vibration feedback</span></label>
     </div>
+    <label class="lang-row">
+      <span data-text="language">Language</span>
+      <select id="language" aria-label="Language"></select>
+    </label>
 
     <h3 data-text="customTitle">Custom prompts</h3>
     <p><strong data-text="customLead">One per line.</strong> <span data-text="customHelp"></span></p>
     <textarea id="customInput" class="custom-input" rows="4" placeholder="One prompt per line…" aria-label="Custom prompts"></textarea>
-    <label class="check-row"><input id="customOnlyToggle" type="checkbox"> <span data-text="customOnlyLabel">Use custom prompts only</span></label>
     <div class="custom-actions">
       <button id="saveCustomBtn" class="secondary-btn" type="button" data-text="saveCustom">Save prompts</button>
       <button id="customClearBtn" class="ghost-btn" type="button" data-text="customClear">Clear custom</button>
