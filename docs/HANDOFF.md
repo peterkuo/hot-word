@@ -69,3 +69,5 @@ node tools/preview.mjs
 - iOS 實體靜音鍵會將 WebAudio 靜音；「？」內已明列提醒與「試聽心跳」按鈕。
 - 實機待測：iPhone Safari／主畫面頂端安全區清晰度、單手連拍傳遞手感、螢幕鍵盤開啟時「？」自訂題庫輸入框捲動、Android Chrome 震動體感。
 - `Beta` 轉正前可評估：補齊其餘 16 語系題庫或擴充懲罰自訂功能。
+
+- 2026-12-27 (v003): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
